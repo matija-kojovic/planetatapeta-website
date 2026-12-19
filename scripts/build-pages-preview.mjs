@@ -144,7 +144,8 @@ content.header = { ...content.header, announcement: "Pregled dizajna: porudžbin
 fs.writeFileSync(contentFile, JSON.stringify(content, null, 2));
 
 // 5. Build.
-run("npx", ["next", "build"], { cwd: DIR, env: { ...process.env, NEXT_PUBLIC_SITE_URL: SITE } });
+// PAGES_WEBPACK=1 builds with webpack, e.g. where Google Fonts must be mocked (NEXT_FONT_GOOGLE_MOCKED_RESPONSES).
+run("npx", ["next", "build", ...(process.env.PAGES_WEBPACK ? ["--webpack"] : [])], { cwd: DIR, env: { ...process.env, NEXT_PUBLIC_SITE_URL: SITE } });
 fs.writeFileSync(path.join(OUT, ".nojekyll"), "");
 console.log(`\nStatic preview written to ${path.relative(ROOT, OUT)}/ (${SITE}/)`);
 
