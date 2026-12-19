@@ -34,19 +34,9 @@ export const SPEC = {
     ["Ugradnja", "Po izboru, uz porudžbinu"],
   ],
   "zidni-stikeri": [
-    ["Dimenzije", "Od 10 do 300 cm"],
-    ["Folija", "Standardna, laminirana ili Easy-Apply"],
-    ["Sečenje", "Konturno ili pravougaono"],
-  ],
-  "slike-na-platnu": [
-    ["Ram", "Drveni blind ram, 2 cm"],
-    ["Raspored", "Jedan, tri ili pet delova"],
-    ["Ivica", "Ogledalo, crna ili bela"],
-  ],
-  "slike-na-pleksiglasu": [
-    ["Materijal", "Akrilno staklo"],
-    ["Motiv", "Vaša fotografija ili priprema"],
-    ["Dimenzije", "Tri gotove veličine"],
+    ["Dimenzije", "Mala, srednja ili velika"],
+    ["Folija", "Standardna"],
+    ["Boja", "Jednobojni stikeri u 30 boja"],
   ],
   "izrada-nalepnica": [
     ["Podloga", "Sve vrste podloga"],

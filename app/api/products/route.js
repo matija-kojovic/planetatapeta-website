@@ -7,7 +7,7 @@ import { readJsonBody } from "@/lib/security";
 import { validateProduct } from "@/lib/validation";
 
 // Fixed-price products managed in the admin. Configurable products (wallpaper,
-// stickers, canvas, plexiglass, sticker printing) are priced by lib/pricing.js.
+// stickers, sticker printing) are priced by lib/pricing.js.
 
 export async function GET() {
   return Response.json(getProducts());

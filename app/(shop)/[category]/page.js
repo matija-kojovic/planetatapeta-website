@@ -1,5 +1,4 @@
 import { notFound } from "next/navigation";
-import PlexiglassConfigurator from "@/components/configurators/PlexiglassConfigurator";
 import StickerPrintConfigurator from "@/components/configurators/StickerPrintConfigurator";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
 import CollectionChips from "@/components/shop/CollectionChips";
@@ -49,16 +48,15 @@ function DesignGrid({ designs, meta, price }) {
   );
 }
 
-/** Plexiglass and sticker printing have no designs: the category page is their product page (A). */
+/** Sticker printing has no designs: the category page is its product page (A). */
 function ProductSection({ category, email }) {
-  const isPlexi = category.slug === "slike-na-pleksiglasu";
   const intro = <ProductIntro kicker="Štampa po meri" title={category.label} price={priceTeaser(category.slug)} intro={category.intro} />;
   const aside = <ProductSpec items={SPEC[category.slug]} />;
   return (
     <div className="page">
       <Breadcrumbs items={[{ label: category.label, href: `/${category.slug}` }]} />
       <div className="pt-5">
-        {isPlexi ? <PlexiglassConfigurator email={email} intro={intro} aside={aside} /> : <StickerPrintConfigurator email={email} intro={intro} aside={aside} />}
+        <StickerPrintConfigurator email={email} intro={intro} aside={aside} />
       </div>
     </div>
   );
@@ -93,10 +91,10 @@ export default async function CategoryPage({ params }) {
             {/* On phones the price list would push the designs down; one line stands in for it. */}
             <p className="tabular mt-4 text-[0.875rem] text-ink-2 lg:hidden">Cena {priceTeaser(category.slug)}.</p>
           </PageHeader>
-          {category.slug === "slike-na-platnu" ? null : <CollectionChips category={category.slug} />}
+          <CollectionChips category={category.slug} />
           <DesignGrid
             designs={getDesigns(category.slug)}
-            meta={(d) => (category.slug === "slike-na-platnu" ? "Slike na platnu" : getCollection(category.slug, d.collection)?.label)}
+            meta={(d) => getCollection(category.slug, d.collection)?.label}
             price={priceTeaser(category.slug)}
           />
         </>

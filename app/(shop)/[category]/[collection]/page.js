@@ -1,30 +1,21 @@
 import { notFound } from "next/navigation";
 import DesignCard from "@/components/shop/DesignCard";
 import CollectionChips from "@/components/shop/CollectionChips";
-import DesignPage, { designMetadata } from "@/components/shop/DesignPage";
 import PageHeader from "@/components/shop/PageHeader";
 import RateTable from "@/components/shop/RateTable";
-import { collectionCover, collectionHref, findDesign, getCategory, getCollection, getCollections, getDesigns } from "@/lib/catalog";
+import { collectionCover, collectionHref, getCategory, getCollection, getCollections, getDesigns } from "@/lib/catalog";
 import { syncPricing } from "@/lib/prices";
 import { priceTeaser } from "@/lib/pricing";
 
-// Serves collection pages (/tapete/cvetne) and, because canvas has a single
-// collection, canvas design pages (/slike-na-platnu/motiv-03).
+// Serves collection pages (/tapete/cvetne).
 
 // Unknown slugs get notFound() below; see app/(shop)/[category]/page.js for why dynamicParams stays on.
 
 export function generateStaticParams() {
-  return [
-    ...["tapete", "zidni-stikeri"].flatMap((category) => getCollections(category).map((c) => ({ category, collection: c.slug }))),
-    ...getDesigns("slike-na-platnu").map((d) => ({ category: "slike-na-platnu", collection: d.slug })),
-  ];
+  return ["tapete", "zidni-stikeri"].flatMap((category) => getCollections(category).map((c) => ({ category, collection: c.slug })));
 }
 
 function resolve({ category, collection }) {
-  if (category === "slike-na-platnu") {
-    const design = findDesign(category, "motivi", collection);
-    return design ? { design } : null;
-  }
   const found = getCollection(category, collection);
   return found ? { collection: found, category: getCategory(category) } : null;
 }
@@ -32,7 +23,6 @@ function resolve({ category, collection }) {
 export async function generateMetadata({ params }) {
   const match = resolve(await params);
   if (!match) return {};
-  if (match.design) return designMetadata(match.design);
   const { category, collection } = match;
   const href = collectionHref(category.slug, collection.slug);
   const cover = collectionCover(category.slug, collection.slug);
@@ -52,7 +42,6 @@ export default async function CollectionPage({ params }) {
   syncPricing();
   const match = resolve(await params);
   if (!match) notFound();
-  if (match.design) return <DesignPage design={match.design} />;
 
   const { category, collection } = match;
   const designs = getDesigns(category.slug, collection.slug);

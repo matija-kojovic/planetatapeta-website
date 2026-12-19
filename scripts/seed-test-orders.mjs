@@ -29,13 +29,11 @@ const CUSTOMERS = [
 const CARTS = [
   [{ category: "tapete", designId: "tapete/cvetne/cvetna-tapeta-09", options: { material: "klasik", width: 300, height: 240, installation: false }, quantity: 1 }],
   [{ category: "tapete", designId: "tapete/mermer/mermerna-tapeta-12", options: { material: "reljefne", width: 420, height: 260, installation: true }, quantity: 1 }],
-  [{ category: "zidni-stikeri", designId: "zidni-stikeri/soba/stiker-za-sobu-01", options: { material: "laminirana", width: 120, height: 80, contourCut: true }, quantity: 2 }],
-  [{ category: "slike-na-platnu", designId: "slike-na-platnu/motivi/motiv-03", options: { layout: "5", size: "medium", edge: "mirror" }, quantity: 1 }],
+  [{ category: "zidni-stikeri", designId: "zidni-stikeri/soba/stiker-za-sobu-01", options: { size: "srednja", color: "crna" }, quantity: 2 }],
+  [{ category: "zidni-stikeri", designId: "zidni-stikeri/decije/deciji-stiker-01", options: { size: "velika" }, quantity: 1 }],
   [
-    { category: "slike-na-platnu", designId: "slike-na-platnu/motivi/motiv-07", options: { layout: "1", size: "custom", width: 80, height: 60, edge: "black" }, quantity: 1 },
     { category: "tapete", designId: "tapete/decije/decija-tapeta-01", options: { material: "samolepljive", width: 250, height: 240, installation: false }, quantity: 1 },
   ],
-  [{ category: "slike-na-pleksiglasu", options: { size: "105x117", note: "Porodična fotografija, poslaću je e-poštom." }, quantity: 1 }],
   [{ category: "izrada-nalepnica", options: { width: 5, height: 5, material: "bela-mat", cut: "konturno", packaging: "pojedinacno", design: "imam", speed: "normalna", pieces: 300, note: "" }, quantity: 1 }],
   [{ category: "tapete", designId: "tapete/3d/3d-tapeta-05", options: { material: "klasik", width: 180, height: 250, installation: true }, quantity: 1 }],
 ];

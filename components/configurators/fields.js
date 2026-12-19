@@ -241,3 +241,35 @@ export function ConfiguratorLayout({ media, aside, intro, children }) {
     </div>
   );
 }
+
+/**
+ * Colour choice as a numbered section of round swatches. colors: [{ id, label, hex }].
+ * The chosen colour's name is shown beside the legend.
+ */
+export function ColorSwatches({ step, legend, name, value, onChange, colors, hint }) {
+  const hintId = useId();
+  const current = colors.find((c) => c.id === value);
+  return (
+    <fieldset className="form-step" aria-describedby={hint ? hintId : undefined}>
+      <legend>
+        <span className="step-n">{step}</span>
+        {legend}
+        {current ? <span className="ml-2 font-normal text-ink-2">{current.label}</span> : null}
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {colors.map((color) => (
+          <label key={color.id} className="swatch" title={color.label}>
+            <input type="radio" name={name} value={color.id} checked={value === color.id} onChange={() => onChange(color.id)} />
+            <span className="swatch-dot" style={{ backgroundColor: color.hex }} aria-hidden="true" />
+            <span className="sr-only">{color.label}</span>
+          </label>
+        ))}
+      </div>
+      {hint ? (
+        <p id={hintId} className="hint mt-3">
+          {hint}
+        </p>
+      ) : null}
+    </fieldset>
+  );
+}

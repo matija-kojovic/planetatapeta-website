@@ -10,7 +10,6 @@ const range = ({ min, max }) => `${formatNumber(min)}–${formatNumber(max)} cm`
 function sections() {
   const wall = PRICING.tapete;
   const sticker = PRICING["zidni-stikeri"];
-  const canvas = PRICING["slike-na-platnu"];
   const print = PRICING["izrada-nalepnica"];
 
   return [
@@ -21,15 +20,7 @@ function sections() {
         ["Visina zida", range(wall.limits.height), true],
       ],
     },
-    { title: "Zidni stikeri", rows: [["Širina i visina", range(sticker.limits.width)]] },
-    {
-      title: "Slike na platnu, po meri",
-      rows: [
-        ["Širina", range(canvas.customLimits.width), true],
-        ["Visina", range(canvas.customLimits.height), true],
-        ["Zaokruživanje cene", `na ${canvas.customRoundTo} RSD`],
-      ],
-    },
+    { title: "Zidni stikeri", rows: sticker.sizes.map((z) => [z.label, `${formatNumber(z.width)} × ${formatNumber(z.height)} cm`]) },
     {
       title: "Izrada nalepnica",
       rows: [

@@ -27,8 +27,6 @@ const securityHeaders = [
 const legacyCategories = {
   tapete: "tapete",
   zidni_stikeri: "zidni-stikeri",
-  slike_na_platnu: "slike-na-platnu",
-  slike_na_pleksiglasu: "slike-na-pleksiglasu",
   izrada_nalepnica: "izrada-nalepnica",
 };
 
@@ -51,6 +49,9 @@ const nextConfig = {
         { source: `/category/${oldId}/:collection`, destination: `/${slug}/:collection`, permanent: true },
       ]),
       { source: "/category/:rest*", destination: "/", permanent: true },
+      // Slike na platnu and na pleksiglasu are no longer sold.
+      { source: "/slike-na-platnu/:rest*", destination: "/", permanent: true },
+      { source: "/slike-na-pleksiglasu/:rest*", destination: "/", permanent: true },
       { source: "/privacy", destination: "/politika-privatnosti", permanent: true },
       { source: "/terms", destination: "/uslovi-koriscenja", permanent: true },
     ];

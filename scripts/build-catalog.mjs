@@ -19,7 +19,6 @@ const SOURCES = [
   { category: "tapete", collection: "mermer", folder: "tapete/mermer", label: "Mermerne tapete", singular: "Mermerna tapeta", slugBase: "mermerna-tapeta" },
   { category: "zidni-stikeri", collection: "decije", folder: "stikeri/decije", label: "Dečiji stikeri", singular: "Dečiji stiker", slugBase: "deciji-stiker" },
   { category: "zidni-stikeri", collection: "soba", folder: "stikeri/soba", label: "Stikeri za sobu", singular: "Stiker za sobu", slugBase: "stiker-za-sobu" },
-  { category: "slike-na-platnu", collection: "motivi", folder: "slike-na-platnu", label: "Motivi", singular: "Motiv", slugBase: "motiv" },
 ];
 
 const IMAGE_EXT = /\.(webp|jpe?g|png)$/i;
@@ -31,6 +30,33 @@ async function describe(file) {
   const { r, g, b } = stats.dominant;
   const hex = "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
   return { width, height, color: hex };
+}
+
+// Wall stickers drawn in one dark colour on a light background can be printed in any
+// foil colour: no coloured pixels, a light border and some dark ink.
+// Designs listed in RECOLORABLE_OVERRIDES are decided by hand instead.
+const RECOLORABLE_OVERRIDES = {
+  "zidni-stikeri/decije/deciji-stiker-13": false, // soccer ball: black and white panels
+  "zidni-stikeri/decije/deciji-stiker-26": false, // green dinosaur, muted colours
+  "zidni-stikeri/soba/stiker-za-sobu-04": true, // fine line drawings, little ink
+  "zidni-stikeri/soba/stiker-za-sobu-05": true,
+  "zidni-stikeri/soba/stiker-za-sobu-10": true,
+};
+
+async function isSingleColour(file) {
+  const size = 64;
+  const { data } = await sharp(file).flatten({ background: "#ffffff" }).resize(size, size, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let coloured = 0, dark = 0, border = 0, borderSum = 0;
+  for (let i = 0; i < size * size; i++) {
+    const [r, g, b] = [data[i * 3], data[i * 3 + 1], data[i * 3 + 2]];
+    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    if (Math.max(r, g, b) - Math.min(r, g, b) > 40) coloured++;
+    if (lum < 110) dark++;
+    const x = i % size, y = Math.floor(i / size);
+    if (x === 0 || y === 0 || x === size - 1 || y === size - 1) { border++; borderSum += lum; }
+  }
+  const total = size * size;
+  return coloured / total < 0.02 && dark / total > 0.02 && borderSum / border > 200;
 }
 
 const designs = [];
@@ -55,6 +81,10 @@ for (const source of SOURCES) {
       src: `/${source.folder}/${file}?v=${version}`,
       ...meta,
     });
+    if (source.category === "zidni-stikeri") {
+      const id = designs.at(-1).id;
+      designs.at(-1).recolorable = RECOLORABLE_OVERRIDES[id] ?? (await isSingleColour(path.join(dir, file)));
+    }
   }
 }
 

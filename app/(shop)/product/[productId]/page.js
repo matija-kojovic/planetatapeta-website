@@ -8,10 +8,10 @@ import { formatRSD } from "@/lib/format";
 
 // /product/{id} serves fixed-price products from the admin, and permanently
 // redirects the original site's product URLs to their new pages:
-//   /product/tapeta-3, /product/platno-1, ...      (retired seed products)
+//   /product/tapeta-3, /product/stiker-1, ...      (retired seed products)
 //   /product/tapeta?img=/tapete/3d/3Dtapete1.webp   (old configurator links)
 
-const LEGACY_CONFIGURATORS = { tapeta: "/tapete", stiker: "/zidni-stikeri", "slika-na-platnu": "/slike-na-platnu" };
+const LEGACY_CONFIGURATORS = { tapeta: "/tapete", stiker: "/zidni-stikeri", "slika-na-platnu": "/" };
 
 export async function generateMetadata({ params }) {
   const product = getProduct((await params).productId);

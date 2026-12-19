@@ -8,43 +8,28 @@ import { PRICING, calculatePrice, validateOptions } from "@/lib/pricing";
 import DesignStage from "./DesignStage";
 import { AddToCartBar, CentimetreInput, ChoiceGroup, ConfiguratorLayout, PriceBreakdown, Step, Toggle, useTouched } from "./fields";
 
-// Wallpaper (tapete) and wall stickers (zidni-stikeri): material per m², width × height, one add-on.
-const COPY = {
-  tapete: {
-    materialLegend: "Materijal",
-    widthLabel: "Širina zida",
-    heightLabel: "Visina zida",
-    dimsLegend: "Dimenzije zida",
-    extraLegend: "Ugradnja",
-    caption: "Pregled zida u proporcijama koje ste uneli.",
-    measureHint: "Izmerite zid na najširem i najvišem mestu.",
-  },
-  "zidni-stikeri": {
-    materialLegend: "Folija",
-    widthLabel: "Širina stikera",
-    heightLabel: "Visina stikera",
-    dimsLegend: "Dimenzije",
-    extraLegend: "Sečenje",
-    caption: "Stiker na zidu, u proporcijama koje ste uneli.",
-    measureHint: "Unesite željenu širinu i visinu stikera.",
-  },
+// Wallpaper (tapete): material per m², wall width × height, optional installation.
+// Wall stickers have their own configurator (StickerConfigurator).
+const copy = {
+  materialLegend: "Materijal",
+  dimsLegend: "Dimenzije zida",
+  extraLegend: "Ugradnja",
+  caption: "Pregled zida u proporcijama koje ste uneli.",
+  measureHint: "Izmerite zid na najširem i najvišem mestu.",
 };
 
-export default function WallConfigurator({ category, design, href, intro, aside }) {
+export default function WallConfigurator({ design, href, intro, aside }) {
+  const category = "tapete";
   const rules = PRICING[category];
-  const copy = COPY[category];
-  const isWallpaper = category === "tapete";
   const { addItem } = useCart();
   const touched = useTouched();
 
   const [material, setMaterial] = useState(rules.defaults.material);
   const [width, setWidth] = useState(String(rules.defaults.width));
   const [height, setHeight] = useState(String(rules.defaults.height));
-  const [extra, setExtra] = useState(isWallpaper ? rules.defaults.installation : rules.defaults.contourCut);
+  const [extra, setExtra] = useState(rules.defaults.installation);
 
-  const raw = isWallpaper
-    ? { material, width, height, installation: extra }
-    : { material, width, height, contourCut: extra };
+  const raw = { material, width, height, installation: extra };
   const { ok, options, errors } = validateOptions(category, raw);
   const price = ok ? calculatePrice(category, options) : null;
 
@@ -61,15 +46,10 @@ export default function WallConfigurator({ category, design, href, intro, aside 
     return true;
   };
 
-  const extraOption = isWallpaper
-    ? {
-        label: "Dodajte ugradnju",
-        hint: `${formatRSD(rules.installation.pricePerM2)}/m², uz ${formatRSD(rules.installation.smallJobFee)} za izlazak na teren kod površina manjih od ${rules.installation.smallJobBelowM2} m². Za montažu van Beograda naplaćuju se putni troškovi.`,
-      }
-    : {
-        label: "Konturno sečenje",
-        hint: `Stiker se seče po obliku motiva. ${formatRSD(rules.contourCut.pricePerM2)}/m². Bez ove opcije seče se pravougaono.`,
-      };
+  const extraOption = {
+    label: "Dodajte ugradnju",
+    hint: `${formatRSD(rules.installation.pricePerM2)}/m², uz ${formatRSD(rules.installation.smallJobFee)} za izlazak na teren kod površina manjih od ${rules.installation.smallJobBelowM2} m². Za montažu van Beograda naplaćuju se putni troškovi.`,
+  };
 
   return (
     <ConfiguratorLayout
@@ -82,7 +62,7 @@ export default function WallConfigurator({ category, design, href, intro, aside 
           height={ok || !errors.height ? numericHeight : 0}
           caption={copy.caption}
           renderPreview={(d) => (
-            <Image src={d.src} alt="" fill sizes="(min-width: 1024px) 54vw, 92vw" className={isWallpaper ? "object-cover" : "object-contain p-[4%]"} />
+            <Image src={d.src} alt="" fill sizes="(min-width: 1024px) 54vw, 92vw" className="object-cover" />
           )}
         />
       }
@@ -124,7 +104,6 @@ export default function WallConfigurator({ category, design, href, intro, aside 
 
       <Step n={3} legend={copy.extraLegend}>
         <Toggle label={extraOption.label} hint={extraOption.hint} checked={extra} onChange={setExtra} />
-        {!isWallpaper ? <p className="hint mt-3">Minimalna cena stikera je {formatRSD(rules.minimumPrice)}.</p> : null}
       </Step>
 
       <PriceBreakdown price={price} />

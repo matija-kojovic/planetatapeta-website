@@ -5,7 +5,7 @@ import { instagramHandle, phoneDigits } from "@/lib/site";
 
 export const metadata = {
   title: "Kontakt",
-  description: "Pišite nam ili pozovite za upite o tapetama, stikerima, slikama na platnu i pleksiglasu i izradi nalepnica. Beograd.",
+  description: "Pišite nam ili pozovite za upite o tapetama, stikerima i izradi nalepnica. Beograd.",
   alternates: { canonical: "/contact" },
 };
 

@@ -17,7 +17,10 @@ function readStoredCart() {
   try {
     localStorage.removeItem(LEGACY_KEY); // old format carried client-side prices
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(parsed) ? parsed.filter((item) => item && typeof item.key === "string") : [];
+    // Items saved before a product or option was retired (slike na platnu, sticker dimensions) no longer validate: drop them.
+    return Array.isArray(parsed)
+      ? parsed.filter((item) => item && typeof item.key === "string" && (item.category === FIXED_PRODUCT || validateOptions(item.category, item.options).ok))
+      : [];
   } catch {
     return [];
   }

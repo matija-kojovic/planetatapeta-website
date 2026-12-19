@@ -5,7 +5,7 @@ import { Elevation } from "@/components/shop/Dimension";
 import SectionHead from "@/components/shop/SectionHead";
 import { ArrowIcon } from "@/components/icons";
 import JsonLd from "@/components/shop/JsonLd";
-import { PlexiglassGlyph, StickerSheetGlyph } from "@/components/shop/ProductGlyph";
+import { StickerSheetGlyph } from "@/components/shop/ProductGlyph";
 import { CATEGORIES, CATEGORY_COVERS, HERO_DESIGN_ID, featuredDesigns, getCollection, getDesign } from "@/lib/catalog";
 import { getContent } from "@/lib/db";
 import { FAQ } from "@/lib/faq";
@@ -17,7 +17,7 @@ import { SITE_URL, absoluteUrl } from "@/lib/site";
 export const metadata = { alternates: { canonical: "/" } };
 
 const STEPS = [
-  ["Izaberite dizajn", "Pregledajte kolekcije tapeta, stikera i slika na platnu, ili pošaljite svoj motiv."],
+  ["Izaberite dizajn", "Pregledajte kolekcije tapeta i stikera, ili pošaljite svoj motiv."],
   ["Unesite mere", "Upišite širinu i visinu zida ili izaberite gotovu dimenziju. Cenu vidite odmah."],
   ["Pošaljite porudžbinu", "Ostavite kontakt i adresu za dostavu. Na sajtu se ne plaća karticom."],
   ["Potvrđujemo detalje", "Javljamo vam se radi potvrde porudžbine, dostave i ugradnje, ako ste je izabrali."],
@@ -28,7 +28,7 @@ function CategoryThumb({ slug }) {
   if (design) {
     return <Image src={design.src} alt="" width={design.width} height={design.height} sizes="132px" className="h-full w-full object-cover" />;
   }
-  return slug === "slike-na-pleksiglasu" ? <PlexiglassGlyph className="h-full w-full p-1" /> : <StickerSheetGlyph className="h-full w-full p-1" />;
+  return <StickerSheetGlyph className="h-full w-full p-1" />;
 }
 
 export default function HomePage() {
@@ -102,7 +102,7 @@ export default function HomePage() {
       {/* Category index */}
       <section aria-labelledby="ponuda" className="page">
         <SectionHead id="ponuda" title="Šta štampamo">
-          <p className="max-w-[44ch] text-ink-2">Pet vrsta proizvoda, svaki po vašoj meri. Cene su početne i zavise od dimenzija i materijala.</p>
+          <p className="max-w-[44ch] text-ink-2">Tri vrste proizvoda, svaki po vašoj meri. Cene su početne i zavise od dimenzija i materijala.</p>
         </SectionHead>
         <ol className="border-t border-ink">
           {CATEGORIES.map((category, index) => (
@@ -182,8 +182,8 @@ export default function HomePage() {
               <Link href="/contact" className="btn btn-primary">
                 Pošaljite upit
               </Link>
-              <Link href="/slike-na-pleksiglasu" className="btn btn-secondary">
-                Slika na pleksiglasu
+              <Link href="/izrada-nalepnica" className="btn btn-secondary">
+                Izrada nalepnica
               </Link>
             </div>
           </div>

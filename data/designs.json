@@ -48,13 +48,6 @@
       "label": "Stikeri za sobu",
       "singular": "Stiker za sobu",
       "count": 16
-    },
-    {
-      "category": "slike-na-platnu",
-      "slug": "motivi",
-      "label": "Motivi",
-      "singular": "Motiv",
-      "count": 25
     }
   ],
   "designs": [
@@ -64,9 +57,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-01",
       "name": "Dečija tapeta 01",
-      "src": "/tapete/decije/decijeTapete1.webp?v=c1c7d15d",
+      "src": "/tapete/decije/decijeTapete1.webp?v=7b22b26d",
       "width": 600,
-      "height": 328,
+      "height": 348,
       "color": "#f8f8f8"
     },
     {
@@ -75,9 +68,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-02",
       "name": "Dečija tapeta 02",
-      "src": "/tapete/decije/decijeTapete2.webp?v=62ae2136",
+      "src": "/tapete/decije/decijeTapete2.webp?v=7be9d004",
       "width": 600,
-      "height": 330,
+      "height": 348,
       "color": "#f8f8f8"
     },
     {
@@ -86,9 +79,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-03",
       "name": "Dečija tapeta 03",
-      "src": "/tapete/decije/decijeTapete3.webp?v=8e67a80d",
+      "src": "/tapete/decije/decijeTapete3.webp?v=ffa7548e",
       "width": 600,
-      "height": 328,
+      "height": 348,
       "color": "#181828"
     },
     {
@@ -97,9 +90,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-04",
       "name": "Dečija tapeta 04",
-      "src": "/tapete/decije/decijeTapete4.webp?v=36a1d196",
+      "src": "/tapete/decije/decijeTapete4.webp?v=a4528fda",
       "width": 600,
-      "height": 338,
+      "height": 358,
       "color": "#181838"
     },
     {
@@ -108,9 +101,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-05",
       "name": "Dečija tapeta 05",
-      "src": "/tapete/decije/decijeTapete5.webp?v=fcde4e73",
+      "src": "/tapete/decije/decijeTapete5.webp?v=f10b20d1",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#384828"
     },
     {
@@ -119,9 +112,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-06",
       "name": "Dečija tapeta 06",
-      "src": "/tapete/decije/decijeTapete6.webp?v=d538f87c",
+      "src": "/tapete/decije/decijeTapete6.webp?v=c71440f2",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#284868"
     },
     {
@@ -130,9 +123,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-07",
       "name": "Dečija tapeta 07",
-      "src": "/tapete/decije/decijeTapete7.webp?v=4423d14c",
+      "src": "/tapete/decije/decijeTapete7.webp?v=a42ffee1",
       "width": 600,
-      "height": 599,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -141,9 +134,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-08",
       "name": "Dečija tapeta 08",
-      "src": "/tapete/decije/decijeTapete8.webp?v=4908a482",
+      "src": "/tapete/decije/decijeTapete8.webp?v=0b3fab1d",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -152,9 +145,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-09",
       "name": "Dečija tapeta 09",
-      "src": "/tapete/decije/decijeTapete9.webp?v=70c4710f",
+      "src": "/tapete/decije/decijeTapete9.webp?v=f79a6076",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#3868a8"
     },
     {
@@ -163,9 +156,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-10",
       "name": "Dečija tapeta 10",
-      "src": "/tapete/decije/decijeTapete10.webp?v=9edd8595",
+      "src": "/tapete/decije/decijeTapete10.webp?v=b4276201",
       "width": 600,
-      "height": 428,
+      "height": 448,
       "color": "#f8f8f8"
     },
     {
@@ -174,9 +167,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-11",
       "name": "Dečija tapeta 11",
-      "src": "/tapete/decije/decijeTapete11.webp?v=c603d052",
+      "src": "/tapete/decije/decijeTapete11.webp?v=60a650cf",
       "width": 600,
-      "height": 424,
+      "height": 444,
       "color": "#f8f8f8"
     },
     {
@@ -185,9 +178,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-12",
       "name": "Dečija tapeta 12",
-      "src": "/tapete/decije/decijeTapete12.webp?v=30401a30",
+      "src": "/tapete/decije/decijeTapete12.webp?v=f253de8f",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#f8f8e8"
     },
     {
@@ -196,9 +189,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-13",
       "name": "Dečija tapeta 13",
-      "src": "/tapete/decije/decijeTapete13.webp?v=2713881e",
+      "src": "/tapete/decije/decijeTapete13.webp?v=dad0c13b",
       "width": 600,
-      "height": 598,
+      "height": 620,
       "color": "#784818"
     },
     {
@@ -207,9 +200,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-14",
       "name": "Dečija tapeta 14",
-      "src": "/tapete/decije/decijeTapete14.webp?v=5a03b1ca",
+      "src": "/tapete/decije/decijeTapete14.webp?v=3c5ca823",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -218,9 +211,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-15",
       "name": "Dečija tapeta 15",
-      "src": "/tapete/decije/decijeTapete15.webp?v=9fda5a23",
+      "src": "/tapete/decije/decijeTapete15.webp?v=dd340e92",
       "width": 600,
-      "height": 328,
+      "height": 348,
       "color": "#f8f8f8"
     },
     {
@@ -229,9 +222,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-16",
       "name": "Dečija tapeta 16",
-      "src": "/tapete/decije/decijeTapete16.webp?v=0fb5fd1a",
+      "src": "/tapete/decije/decijeTapete16.webp?v=76e885fc",
       "width": 600,
-      "height": 599,
+      "height": 620,
       "color": "#f8e8d8"
     },
     {
@@ -240,9 +233,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-17",
       "name": "Dečija tapeta 17",
-      "src": "/tapete/decije/decijeTapete17.webp?v=4a5c27f0",
+      "src": "/tapete/decije/decijeTapete17.webp?v=1c0ceeac",
       "width": 600,
-      "height": 300,
+      "height": 320,
       "color": "#f8e878"
     },
     {
@@ -251,9 +244,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-18",
       "name": "Dečija tapeta 18",
-      "src": "/tapete/decije/decijeTapete18.webp?v=93b69ebc",
+      "src": "/tapete/decije/decijeTapete18.webp?v=9a5f408c",
       "width": 600,
-      "height": 599,
+      "height": 620,
       "color": "#080808"
     },
     {
@@ -262,9 +255,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-19",
       "name": "Dečija tapeta 19",
-      "src": "/tapete/decije/decijeTapete19.webp?v=161f7205",
+      "src": "/tapete/decije/decijeTapete19.webp?v=91fa3e14",
       "width": 600,
-      "height": 599,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -273,9 +266,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-20",
       "name": "Dečija tapeta 20",
-      "src": "/tapete/decije/decijeTapete20.webp?v=b9f43768",
+      "src": "/tapete/decije/decijeTapete20.webp?v=e82792ae",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -284,9 +277,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-21",
       "name": "Dečija tapeta 21",
-      "src": "/tapete/decije/decijeTapete21.webp?v=a7d69f74",
+      "src": "/tapete/decije/decijeTapete21.webp?v=305836eb",
       "width": 600,
-      "height": 599,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -295,9 +288,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-22",
       "name": "Dečija tapeta 22",
-      "src": "/tapete/decije/decijeTapete22.webp?v=448b104c",
+      "src": "/tapete/decije/decijeTapete22.webp?v=45a4c047",
       "width": 600,
-      "height": 399,
+      "height": 420,
       "color": "#f8f8f8"
     },
     {
@@ -306,9 +299,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-23",
       "name": "Dečija tapeta 23",
-      "src": "/tapete/decije/decijeTapete23.webp?v=171a2a29",
+      "src": "/tapete/decije/decijeTapete23.webp?v=4e1c7776",
       "width": 600,
-      "height": 350,
+      "height": 371,
       "color": "#f8f8f8"
     },
     {
@@ -317,9 +310,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-24",
       "name": "Dečija tapeta 24",
-      "src": "/tapete/decije/decijeTapete24.webp?v=9ee88e7e",
+      "src": "/tapete/decije/decijeTapete24.webp?v=f0d18a8d",
       "width": 600,
-      "height": 602,
+      "height": 620,
       "color": "#f8f8e8"
     },
     {
@@ -328,9 +321,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-25",
       "name": "Dečija tapeta 25",
-      "src": "/tapete/decije/decijeTapete25.webp?v=c0168157",
+      "src": "/tapete/decije/decijeTapete25.webp?v=a34636c0",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -339,9 +332,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-26",
       "name": "Dečija tapeta 26",
-      "src": "/tapete/decije/decijeTapete26.webp?v=d9badfbb",
+      "src": "/tapete/decije/decijeTapete26.webp?v=a6f99c49",
       "width": 600,
-      "height": 597,
+      "height": 620,
       "color": "#f8f8e8"
     },
     {
@@ -350,9 +343,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-27",
       "name": "Dečija tapeta 27",
-      "src": "/tapete/decije/decijeTapete27.webp?v=5b111b8e",
+      "src": "/tapete/decije/decijeTapete27.webp?v=e03c8bd2",
       "width": 600,
-      "height": 599,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -361,9 +354,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-28",
       "name": "Dečija tapeta 28",
-      "src": "/tapete/decije/decijeTapete28.webp?v=08da5c67",
+      "src": "/tapete/decije/decijeTapete28.webp?v=23ea11f7",
       "width": 600,
-      "height": 599,
+      "height": 620,
       "color": "#e8d8f8"
     },
     {
@@ -372,7 +365,7 @@
       "collection": "decije",
       "slug": "decija-tapeta-29",
       "name": "Dečija tapeta 29",
-      "src": "/tapete/decije/decijeTapete29.webp?v=dca09988",
+      "src": "/tapete/decije/decijeTapete29.webp?v=59894f31",
       "width": 600,
       "height": 620,
       "color": "#f8f8f8"
@@ -383,9 +376,9 @@
       "collection": "decije",
       "slug": "decija-tapeta-30",
       "name": "Dečija tapeta 30",
-      "src": "/tapete/decije/decijeTapete30.webp?v=2e453f9c",
+      "src": "/tapete/decije/decijeTapete30.webp?v=9f65631c",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -394,7 +387,7 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-01",
       "name": "Cvetna tapeta 01",
-      "src": "/tapete/cvetne/cvetnaTapeta1.webp?v=b5d7e5b4",
+      "src": "/tapete/cvetne/cvetnaTapeta1.webp?v=6f917e74",
       "width": 600,
       "height": 620,
       "color": "#f8f8f8"
@@ -405,7 +398,7 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-02",
       "name": "Cvetna tapeta 02",
-      "src": "/tapete/cvetne/cvetnaTapeta2.webp?v=a27e3ef3",
+      "src": "/tapete/cvetne/cvetnaTapeta2.webp?v=bcebcd96",
       "width": 600,
       "height": 279,
       "color": "#f8f8f8"
@@ -416,9 +409,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-03",
       "name": "Cvetna tapeta 03",
-      "src": "/tapete/cvetne/cvetnaTapeta3.webp?v=e6cdca78",
+      "src": "/tapete/cvetne/cvetnaTapeta3.webp?v=f65e083b",
       "width": 600,
-      "height": 254,
+      "height": 273,
       "color": "#f8f8f8"
     },
     {
@@ -427,9 +420,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-04",
       "name": "Cvetna tapeta 04",
-      "src": "/tapete/cvetne/cvetnaTapeta4.webp?v=03e48201",
+      "src": "/tapete/cvetne/cvetnaTapeta4.webp?v=a38ed145",
       "width": 600,
-      "height": 253,
+      "height": 274,
       "color": "#f8f8f8"
     },
     {
@@ -438,9 +431,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-05",
       "name": "Cvetna tapeta 05",
-      "src": "/tapete/cvetne/cvetnaTapeta5.webp?v=b1397784",
+      "src": "/tapete/cvetne/cvetnaTapeta5.webp?v=008d75c9",
       "width": 600,
-      "height": 240,
+      "height": 260,
       "color": "#f8f8e8"
     },
     {
@@ -449,9 +442,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-06",
       "name": "Cvetna tapeta 06",
-      "src": "/tapete/cvetne/cvetnaTapeta6.webp?v=02e025ed",
+      "src": "/tapete/cvetne/cvetnaTapeta6.webp?v=686fea5e",
       "width": 600,
-      "height": 596,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -460,9 +453,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-07",
       "name": "Cvetna tapeta 07",
-      "src": "/tapete/cvetne/cvetnaTapeta7.webp?v=51f06271",
+      "src": "/tapete/cvetne/cvetnaTapeta7.webp?v=81832ab0",
       "width": 600,
-      "height": 599,
+      "height": 620,
       "color": "#f8d8b8"
     },
     {
@@ -471,9 +464,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-08",
       "name": "Cvetna tapeta 08",
-      "src": "/tapete/cvetne/cvetnaTapeta8.webp?v=d3cc5fca",
+      "src": "/tapete/cvetne/cvetnaTapeta8.webp?v=60755f3f",
       "width": 600,
-      "height": 597,
+      "height": 620,
       "color": "#f8f8e8"
     },
     {
@@ -482,9 +475,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-09",
       "name": "Cvetna tapeta 09",
-      "src": "/tapete/cvetne/cvetnaTapeta9.webp?v=ab8de711",
+      "src": "/tapete/cvetne/cvetnaTapeta9.webp?v=8bb37c50",
       "width": 600,
-      "height": 399,
+      "height": 420,
       "color": "#e8f8f8"
     },
     {
@@ -493,9 +486,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-10",
       "name": "Cvetna tapeta 10",
-      "src": "/tapete/cvetne/cvetnaTapeta10.webp?v=e5cbbdf9",
+      "src": "/tapete/cvetne/cvetnaTapeta10.webp?v=05f7939c",
       "width": 600,
-      "height": 298,
+      "height": 320,
       "color": "#f8f8f8"
     },
     {
@@ -504,10 +497,10 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-11",
       "name": "Cvetna tapeta 11",
-      "src": "/tapete/cvetne/cvetnaTapeta11.webp?v=71daa47d",
+      "src": "/tapete/cvetne/cvetnaTapeta11.webp?v=a7964ad5",
       "width": 600,
-      "height": 597,
-      "color": "#e8e8e8"
+      "height": 620,
+      "color": "#d8e8e8"
     },
     {
       "id": "tapete/cvetne/cvetna-tapeta-12",
@@ -515,9 +508,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-12",
       "name": "Cvetna tapeta 12",
-      "src": "/tapete/cvetne/cvetnaTapeta12.webp?v=e1c8b70b",
+      "src": "/tapete/cvetne/cvetnaTapeta12.webp?v=4e8909ce",
       "width": 600,
-      "height": 597,
+      "height": 620,
       "color": "#d8e8d8"
     },
     {
@@ -526,9 +519,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-13",
       "name": "Cvetna tapeta 13",
-      "src": "/tapete/cvetne/cvetnaTapeta13.webp?v=6d4570fd",
+      "src": "/tapete/cvetne/cvetnaTapeta13.webp?v=6a7cbb3b",
       "width": 497,
-      "height": 602,
+      "height": 620,
       "color": "#e8e8d8"
     },
     {
@@ -537,9 +530,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-14",
       "name": "Cvetna tapeta 14",
-      "src": "/tapete/cvetne/cvetnaTapeta14.webp?v=e8c230d8",
+      "src": "/tapete/cvetne/cvetnaTapeta14.webp?v=f802d17b",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -548,9 +541,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-15",
       "name": "Cvetna tapeta 15",
-      "src": "/tapete/cvetne/cvetnaTapeta15.webp?v=29339a6c",
+      "src": "/tapete/cvetne/cvetnaTapeta15.webp?v=b345b9f2",
       "width": 600,
-      "height": 337,
+      "height": 357,
       "color": "#f8f8c8"
     },
     {
@@ -559,9 +552,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-16",
       "name": "Cvetna tapeta 16",
-      "src": "/tapete/cvetne/cvetnaTapeta16.webp?v=a617bacd",
+      "src": "/tapete/cvetne/cvetnaTapeta16.webp?v=6bda1f0e",
       "width": 600,
-      "height": 328,
+      "height": 348,
       "color": "#f8f8d8"
     },
     {
@@ -570,9 +563,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-17",
       "name": "Cvetna tapeta 17",
-      "src": "/tapete/cvetne/cvetnaTapeta17.webp?v=fcd502be",
+      "src": "/tapete/cvetne/cvetnaTapeta17.webp?v=0dd31f6c",
       "width": 600,
-      "height": 597,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -581,9 +574,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-18",
       "name": "Cvetna tapeta 18",
-      "src": "/tapete/cvetne/cvetnaTapeta18.webp?v=4a497ac8",
+      "src": "/tapete/cvetne/cvetnaTapeta18.webp?v=8331fc3f",
       "width": 600,
-      "height": 599,
+      "height": 620,
       "color": "#084858"
     },
     {
@@ -592,9 +585,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-19",
       "name": "Cvetna tapeta 19",
-      "src": "/tapete/cvetne/cvetnaTapeta19.webp?v=b0985b3b",
+      "src": "/tapete/cvetne/cvetnaTapeta19.webp?v=b55a906f",
       "width": 600,
-      "height": 599,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -603,9 +596,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-20",
       "name": "Cvetna tapeta 20",
-      "src": "/tapete/cvetne/cvetnaTapeta20.webp?v=e2977349",
+      "src": "/tapete/cvetne/cvetnaTapeta20.webp?v=b65e7435",
       "width": 600,
-      "height": 599,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -614,9 +607,9 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-21",
       "name": "Cvetna tapeta 21",
-      "src": "/tapete/cvetne/cvetnaTapeta21.webp?v=5298e762",
+      "src": "/tapete/cvetne/cvetnaTapeta21.webp?v=a8a03c83",
       "width": 600,
-      "height": 383,
+      "height": 404,
       "color": "#f8f8f8"
     },
     {
@@ -625,10 +618,10 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-22",
       "name": "Cvetna tapeta 22",
-      "src": "/tapete/cvetne/cvetnaTapeta22.webp?v=340c7e3f",
+      "src": "/tapete/cvetne/cvetnaTapeta22.webp?v=188d25a9",
       "width": 600,
-      "height": 399,
-      "color": "#f8f8e8"
+      "height": 420,
+      "color": "#f8f8d8"
     },
     {
       "id": "tapete/cvetne/cvetna-tapeta-23",
@@ -636,10 +629,10 @@
       "collection": "cvetne",
       "slug": "cvetna-tapeta-23",
       "name": "Cvetna tapeta 23",
-      "src": "/tapete/cvetne/cvetnaTapeta23.webp?v=61e7a9c5",
+      "src": "/tapete/cvetne/cvetnaTapeta23.webp?v=07059d81",
       "width": 600,
-      "height": 398,
-      "color": "#f8f8e8"
+      "height": 418,
+      "color": "#f8f8f8"
     },
     {
       "id": "tapete/3d/3d-tapeta-01",
@@ -647,9 +640,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-01",
       "name": "3D tapeta 01",
-      "src": "/tapete/3d/3Dtapete1.webp?v=73ed1a47",
+      "src": "/tapete/3d/3Dtapete1.webp?v=a1c96382",
       "width": 600,
-      "height": 356,
+      "height": 377,
       "color": "#c8d8d8"
     },
     {
@@ -658,10 +651,10 @@
       "collection": "3d",
       "slug": "3d-tapeta-02",
       "name": "3D tapeta 02",
-      "src": "/tapete/3d/3Dtapete2.webp?v=c262c2c0",
+      "src": "/tapete/3d/3Dtapete2.webp?v=d442a6ad",
       "width": 600,
-      "height": 395,
-      "color": "#a8a8a8"
+      "height": 416,
+      "color": "#f8f8f8"
     },
     {
       "id": "tapete/3d/3d-tapeta-03",
@@ -669,10 +662,10 @@
       "collection": "3d",
       "slug": "3d-tapeta-03",
       "name": "3D tapeta 03",
-      "src": "/tapete/3d/3Dtapete3.webp?v=20f19cfe",
+      "src": "/tapete/3d/3Dtapete3.webp?v=5906d691",
       "width": 600,
-      "height": 240,
-      "color": "#f8e848"
+      "height": 260,
+      "color": "#f8f8f8"
     },
     {
       "id": "tapete/3d/3d-tapeta-04",
@@ -680,10 +673,10 @@
       "collection": "3d",
       "slug": "3d-tapeta-04",
       "name": "3D tapeta 04",
-      "src": "/tapete/3d/3Dtapete4.webp?v=672ffc38",
-      "width": 1328,
-      "height": 754,
-      "color": "#b89868"
+      "src": "/tapete/3d/3Dtapete4.webp?v=93e99826",
+      "width": 600,
+      "height": 358,
+      "color": "#c89868"
     },
     {
       "id": "tapete/3d/3d-tapeta-05",
@@ -691,10 +684,10 @@
       "collection": "3d",
       "slug": "3d-tapeta-05",
       "name": "3D tapeta 05",
-      "src": "/tapete/3d/3Dtapete5.webp?v=5bb83d74",
+      "src": "/tapete/3d/3Dtapete5.webp?v=ebceb97e",
       "width": 600,
       "height": 420,
-      "color": "#989898"
+      "color": "#c8c8c8"
     },
     {
       "id": "tapete/3d/3d-tapeta-06",
@@ -702,10 +695,10 @@
       "collection": "3d",
       "slug": "3d-tapeta-06",
       "name": "3D tapeta 06",
-      "src": "/tapete/3d/3Dtapete6.webp?v=5f4fd34c",
+      "src": "/tapete/3d/3Dtapete6.webp?v=e3e561b1",
       "width": 600,
-      "height": 599,
-      "color": "#c8c8c8"
+      "height": 620,
+      "color": "#d8d8d8"
     },
     {
       "id": "tapete/3d/3d-tapeta-07",
@@ -713,9 +706,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-07",
       "name": "3D tapeta 07",
-      "src": "/tapete/3d/3Dtapete7.webp?v=f1cd3f6b",
+      "src": "/tapete/3d/3Dtapete7.webp?v=3b5e70da",
       "width": 600,
-      "height": 244,
+      "height": 261,
       "color": "#e8e8e8"
     },
     {
@@ -724,9 +717,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-08",
       "name": "3D tapeta 08",
-      "src": "/tapete/3d/3Dtapete8.webp?v=8309d24c",
-      "width": 1024,
-      "height": 1004,
+      "src": "/tapete/3d/3Dtapete8.webp?v=ed69effa",
+      "width": 600,
+      "height": 620,
       "color": "#c8c8c8"
     },
     {
@@ -735,9 +728,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-09",
       "name": "3D tapeta 09",
-      "src": "/tapete/3d/3Dtapete9.webp?v=4cb42cd1",
-      "width": 1024,
-      "height": 1024,
+      "src": "/tapete/3d/3Dtapete9.webp?v=20bc0d58",
+      "width": 600,
+      "height": 620,
       "color": "#d8d8d8"
     },
     {
@@ -746,9 +739,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-10",
       "name": "3D tapeta 10",
-      "src": "/tapete/3d/3Dtapete10.webp?v=153182f4",
-      "width": 1024,
-      "height": 1024,
+      "src": "/tapete/3d/3Dtapete10.webp?v=e30461ef",
+      "width": 600,
+      "height": 620,
       "color": "#d8d8c8"
     },
     {
@@ -757,9 +750,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-11",
       "name": "3D tapeta 11",
-      "src": "/tapete/3d/3Dtapete11.webp?v=19042f59",
-      "width": 1024,
-      "height": 1024,
+      "src": "/tapete/3d/3Dtapete11.webp?v=b0b60039",
+      "width": 600,
+      "height": 620,
       "color": "#d8a8a8"
     },
     {
@@ -768,9 +761,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-12",
       "name": "3D tapeta 12",
-      "src": "/tapete/3d/3Dtapete12.webp?v=fd2ef7c3",
+      "src": "/tapete/3d/3Dtapete12.webp?v=dba2aa26",
       "width": 600,
-      "height": 399,
+      "height": 420,
       "color": "#f8f8e8"
     },
     {
@@ -779,9 +772,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-13",
       "name": "3D tapeta 13",
-      "src": "/tapete/3d/3Dtapete13.webp?v=f71d914c",
+      "src": "/tapete/3d/3Dtapete13.webp?v=a0332f29",
       "width": 600,
-      "height": 400,
+      "height": 420,
       "color": "#f8f8f8"
     },
     {
@@ -790,9 +783,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-14",
       "name": "3D tapeta 14",
-      "src": "/tapete/3d/3Dtapete14.webp?v=a68a184d",
+      "src": "/tapete/3d/3Dtapete14.webp?v=1accd306",
       "width": 600,
-      "height": 244,
+      "height": 264,
       "color": "#080808"
     },
     {
@@ -801,9 +794,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-15",
       "name": "3D tapeta 15",
-      "src": "/tapete/3d/3Dtapete15.webp?v=ca2f9bb1",
+      "src": "/tapete/3d/3Dtapete15.webp?v=c836bd8e",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#080808"
     },
     {
@@ -812,9 +805,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-16",
       "name": "3D tapeta 16",
-      "src": "/tapete/3d/3Dtapete16.webp?v=ef4fbdb6",
+      "src": "/tapete/3d/3Dtapete16.webp?v=746db0e6",
       "width": 600,
-      "height": 256,
+      "height": 277,
       "color": "#080808"
     },
     {
@@ -823,9 +816,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-17",
       "name": "3D tapeta 17",
-      "src": "/tapete/3d/3Dtapete17.webp?v=ef75dfc6",
+      "src": "/tapete/3d/3Dtapete17.webp?v=d5616558",
       "width": 600,
-      "height": 300,
+      "height": 320,
       "color": "#f8f8f8"
     },
     {
@@ -834,9 +827,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-18",
       "name": "3D tapeta 18",
-      "src": "/tapete/3d/3Dtapete18.webp?v=8f635b83",
+      "src": "/tapete/3d/3Dtapete18.webp?v=1d504ee8",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#d8d8d8"
     },
     {
@@ -845,9 +838,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-19",
       "name": "3D tapeta 19",
-      "src": "/tapete/3d/3Dtapete19.webp?v=faa52596",
+      "src": "/tapete/3d/3Dtapete19.webp?v=0ff634bb",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#a8b8a8"
     },
     {
@@ -856,9 +849,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-20",
       "name": "3D tapeta 20",
-      "src": "/tapete/3d/3Dtapete20.webp?v=70a40b42",
+      "src": "/tapete/3d/3Dtapete20.webp?v=cda957a7",
       "width": 600,
-      "height": 601,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -867,9 +860,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-21",
       "name": "3D tapeta 21",
-      "src": "/tapete/3d/3Dtapete21.webp?v=119cc902",
+      "src": "/tapete/3d/3Dtapete21.webp?v=64b696ad",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -878,9 +871,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-22",
       "name": "3D tapeta 22",
-      "src": "/tapete/3d/3Dtapete22.webp?v=cf88f6c3",
+      "src": "/tapete/3d/3Dtapete22.webp?v=f8090fae",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#c8d8c8"
     },
     {
@@ -889,9 +882,9 @@
       "collection": "3d",
       "slug": "3d-tapeta-23",
       "name": "3D tapeta 23",
-      "src": "/tapete/3d/3Dtapete23.webp?v=f90effcd",
+      "src": "/tapete/3d/3Dtapete23.webp?v=c9ec09dd",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -900,9 +893,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-01",
       "name": "Gradska tapeta 01",
-      "src": "/tapete/grad/gradTapete1.webp?v=750bba1f",
+      "src": "/tapete/grad/gradTapete1.webp?v=c466cea2",
       "width": 600,
-      "height": 233,
+      "height": 254,
       "color": "#f8a868"
     },
     {
@@ -911,9 +904,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-02",
       "name": "Gradska tapeta 02",
-      "src": "/tapete/grad/gradTapete2.webp?v=eb0a9751",
+      "src": "/tapete/grad/gradTapete2.webp?v=d29119a2",
       "width": 600,
-      "height": 209,
+      "height": 230,
       "color": "#080808"
     },
     {
@@ -922,9 +915,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-03",
       "name": "Gradska tapeta 03",
-      "src": "/tapete/grad/gradTapete3.webp?v=e132f936",
+      "src": "/tapete/grad/gradTapete3.webp?v=8d6b66e6",
       "width": 600,
-      "height": 253,
+      "height": 270,
       "color": "#f8f8f8"
     },
     {
@@ -933,9 +926,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-04",
       "name": "Gradska tapeta 04",
-      "src": "/tapete/grad/gradTapete4.webp?v=47ab33d0",
+      "src": "/tapete/grad/gradTapete4.webp?v=c977ef6f",
       "width": 600,
-      "height": 393,
+      "height": 419,
       "color": "#f8f8f8"
     },
     {
@@ -944,9 +937,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-05",
       "name": "Gradska tapeta 05",
-      "src": "/tapete/grad/gradTapete5.webp?v=eb7b6ad4",
+      "src": "/tapete/grad/gradTapete5.webp?v=ab9531df",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#e8e8c8"
     },
     {
@@ -955,9 +948,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-06",
       "name": "Gradska tapeta 06",
-      "src": "/tapete/grad/gradTapete6.webp?v=c7a73361",
+      "src": "/tapete/grad/gradTapete6.webp?v=43784267",
       "width": 600,
-      "height": 336,
+      "height": 358,
       "color": "#081828"
     },
     {
@@ -966,10 +959,10 @@
       "collection": "grad",
       "slug": "gradska-tapeta-07",
       "name": "Gradska tapeta 07",
-      "src": "/tapete/grad/gradTapete7.webp?v=d3f797cf",
+      "src": "/tapete/grad/gradTapete7.webp?v=f475d7a3",
       "width": 600,
-      "height": 336,
-      "color": "#a8e8f8"
+      "height": 357,
+      "color": "#f8f8f8"
     },
     {
       "id": "tapete/grad/gradska-tapeta-08",
@@ -977,9 +970,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-08",
       "name": "Gradska tapeta 08",
-      "src": "/tapete/grad/gradTapete8.webp?v=dadc18d1",
+      "src": "/tapete/grad/gradTapete8.webp?v=81ae0179",
       "width": 600,
-      "height": 335,
+      "height": 358,
       "color": "#98d8e8"
     },
     {
@@ -988,9 +981,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-09",
       "name": "Gradska tapeta 09",
-      "src": "/tapete/grad/gradTapete9.webp?v=46a8fe95",
+      "src": "/tapete/grad/gradTapete9.webp?v=6d97fa2e",
       "width": 600,
-      "height": 351,
+      "height": 372,
       "color": "#e8d8c8"
     },
     {
@@ -999,9 +992,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-10",
       "name": "Gradska tapeta 10",
-      "src": "/tapete/grad/gradTapete10.webp?v=d45d7d89",
+      "src": "/tapete/grad/gradTapete10.webp?v=f1dc34de",
       "width": 600,
-      "height": 242,
+      "height": 260,
       "color": "#f8f8f8"
     },
     {
@@ -1010,9 +1003,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-11",
       "name": "Gradska tapeta 11",
-      "src": "/tapete/grad/gradTapete11.webp?v=1e51baff",
+      "src": "/tapete/grad/gradTapete11.webp?v=0c6627b7",
       "width": 600,
-      "height": 226,
+      "height": 247,
       "color": "#181818"
     },
     {
@@ -1021,9 +1014,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-12",
       "name": "Gradska tapeta 12",
-      "src": "/tapete/grad/gradTapete12.webp?v=90411d64",
+      "src": "/tapete/grad/gradTapete12.webp?v=977d5c58",
       "width": 600,
-      "height": 597,
+      "height": 620,
       "color": "#080808"
     },
     {
@@ -1032,9 +1025,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-13",
       "name": "Gradska tapeta 13",
-      "src": "/tapete/grad/gradTapete13.webp?v=8f1da72b",
+      "src": "/tapete/grad/gradTapete13.webp?v=e5ff37d2",
       "width": 600,
-      "height": 297,
+      "height": 316,
       "color": "#f8f8f8"
     },
     {
@@ -1043,9 +1036,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-14",
       "name": "Gradska tapeta 14",
-      "src": "/tapete/grad/gradTapete14.webp?v=28307e57",
+      "src": "/tapete/grad/gradTapete14.webp?v=dd41d41f",
       "width": 600,
-      "height": 541,
+      "height": 563,
       "color": "#e8e8e8"
     },
     {
@@ -1054,9 +1047,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-15",
       "name": "Gradska tapeta 15",
-      "src": "/tapete/grad/gradTapete15.webp?v=ccb808ab",
+      "src": "/tapete/grad/gradTapete15.webp?v=2efb1f4e",
       "width": 600,
-      "height": 480,
+      "height": 498,
       "color": "#f8f8f8"
     },
     {
@@ -1065,9 +1058,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-16",
       "name": "Gradska tapeta 16",
-      "src": "/tapete/grad/gradTapete16.webp?v=baa4a636",
+      "src": "/tapete/grad/gradTapete16.webp?v=0c39bb49",
       "width": 600,
-      "height": 335,
+      "height": 357,
       "color": "#080808"
     },
     {
@@ -1076,9 +1069,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-17",
       "name": "Gradska tapeta 17",
-      "src": "/tapete/grad/gradTapete17.webp?v=21223f03",
+      "src": "/tapete/grad/gradTapete17.webp?v=d7891fe6",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -1087,9 +1080,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-18",
       "name": "Gradska tapeta 18",
-      "src": "/tapete/grad/gradTapete18.webp?v=8bc7f748",
+      "src": "/tapete/grad/gradTapete18.webp?v=44610ea9",
       "width": 600,
-      "height": 596,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -1098,9 +1091,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-19",
       "name": "Gradska tapeta 19",
-      "src": "/tapete/grad/gradTapete19.webp?v=d5995071",
+      "src": "/tapete/grad/gradTapete19.webp?v=1593731d",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#f8f8f8"
     },
     {
@@ -1109,9 +1102,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-20",
       "name": "Gradska tapeta 20",
-      "src": "/tapete/grad/gradTapete20.webp?v=2b6ea8fe",
+      "src": "/tapete/grad/gradTapete20.webp?v=f437dda5",
       "width": 600,
-      "height": 395,
+      "height": 420,
       "color": "#f8f8f8"
     },
     {
@@ -1120,9 +1113,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-21",
       "name": "Gradska tapeta 21",
-      "src": "/tapete/grad/gradTapete21.webp?v=6c7173a2",
+      "src": "/tapete/grad/gradTapete21.webp?v=c7e628fd",
       "width": 600,
-      "height": 223,
+      "height": 245,
       "color": "#4898c8"
     },
     {
@@ -1131,9 +1124,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-22",
       "name": "Gradska tapeta 22",
-      "src": "/tapete/grad/gradTapete22.webp?v=59606522",
+      "src": "/tapete/grad/gradTapete22.webp?v=a107fdca",
       "width": 600,
-      "height": 302,
+      "height": 320,
       "color": "#f8f8f8"
     },
     {
@@ -1142,9 +1135,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-23",
       "name": "Gradska tapeta 23",
-      "src": "/tapete/grad/gradTapete23.webp?v=9fb2da9f",
+      "src": "/tapete/grad/gradTapete23.webp?v=ee0315f8",
       "width": 600,
-      "height": 342,
+      "height": 363,
       "color": "#f8f8f8"
     },
     {
@@ -1153,9 +1146,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-24",
       "name": "Gradska tapeta 24",
-      "src": "/tapete/grad/gradTapete24.webp?v=63f34ace",
+      "src": "/tapete/grad/gradTapete24.webp?v=177d04f1",
       "width": 600,
-      "height": 395,
+      "height": 419,
       "color": "#f8f8f8"
     },
     {
@@ -1164,9 +1157,9 @@
       "collection": "grad",
       "slug": "gradska-tapeta-25",
       "name": "Gradska tapeta 25",
-      "src": "/tapete/grad/gradTapete25.webp?v=5fed2de2",
+      "src": "/tapete/grad/gradTapete25.webp?v=67cc89a5",
       "width": 600,
-      "height": 596,
+      "height": 620,
       "color": "#e8e8e8"
     },
     {
@@ -1175,9 +1168,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-01",
       "name": "Mermerna tapeta 01",
-      "src": "/tapete/mermer/mermerTapete1.webp?v=d696d823",
+      "src": "/tapete/mermer/mermerTapete1.webp?v=06eff791",
       "width": 600,
-      "height": 301,
+      "height": 320,
       "color": "#f8f8f8"
     },
     {
@@ -1186,9 +1179,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-02",
       "name": "Mermerna tapeta 02",
-      "src": "/tapete/mermer/mermerTapete2.webp?v=a4c4ac60",
+      "src": "/tapete/mermer/mermerTapete2.webp?v=99cfc9f7",
       "width": 600,
-      "height": 450,
+      "height": 471,
       "color": "#f8f8f8"
     },
     {
@@ -1197,9 +1190,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-03",
       "name": "Mermerna tapeta 03",
-      "src": "/tapete/mermer/mermerTapete3.webp?v=450e32d0",
+      "src": "/tapete/mermer/mermerTapete3.webp?v=d9fa22d1",
       "width": 600,
-      "height": 299,
+      "height": 320,
       "color": "#e8e8e8"
     },
     {
@@ -1208,9 +1201,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-04",
       "name": "Mermerna tapeta 04",
-      "src": "/tapete/mermer/mermerTapete4.webp?v=89814226",
+      "src": "/tapete/mermer/mermerTapete4.webp?v=b2fa81be",
       "width": 600,
-      "height": 304,
+      "height": 324,
       "color": "#e8e8e8"
     },
     {
@@ -1219,9 +1212,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-05",
       "name": "Mermerna tapeta 05",
-      "src": "/tapete/mermer/mermerTapete5.webp?v=e5fc6b9d",
+      "src": "/tapete/mermer/mermerTapete5.webp?v=a473b626",
       "width": 600,
-      "height": 300,
+      "height": 320,
       "color": "#d8d8d8"
     },
     {
@@ -1230,9 +1223,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-06",
       "name": "Mermerna tapeta 06",
-      "src": "/tapete/mermer/mermerTapete6.webp?v=6316e995",
+      "src": "/tapete/mermer/mermerTapete6.webp?v=b0bf87ed",
       "width": 600,
-      "height": 279,
+      "height": 301,
       "color": "#d8e8e8"
     },
     {
@@ -1241,9 +1234,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-07",
       "name": "Mermerna tapeta 07",
-      "src": "/tapete/mermer/mermerTapete7.webp?v=340bca46",
+      "src": "/tapete/mermer/mermerTapete7.webp?v=69f49fb8",
       "width": 600,
-      "height": 400,
+      "height": 420,
       "color": "#e8e8e8"
     },
     {
@@ -1252,9 +1245,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-08",
       "name": "Mermerna tapeta 08",
-      "src": "/tapete/mermer/mermerTapete8.webp?v=bcdb27a5",
+      "src": "/tapete/mermer/mermerTapete8.webp?v=ed9fdffc",
       "width": 600,
-      "height": 300,
+      "height": 320,
       "color": "#e8e8e8"
     },
     {
@@ -1263,9 +1256,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-09",
       "name": "Mermerna tapeta 09",
-      "src": "/tapete/mermer/mermerTapete9.webp?v=d75dd704",
+      "src": "/tapete/mermer/mermerTapete9.webp?v=f91eb873",
       "width": 600,
-      "height": 300,
+      "height": 320,
       "color": "#f8f8f8"
     },
     {
@@ -1274,9 +1267,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-10",
       "name": "Mermerna tapeta 10",
-      "src": "/tapete/mermer/mermerTapete10.webp?v=709ab909",
+      "src": "/tapete/mermer/mermerTapete10.webp?v=c08a7072",
       "width": 600,
-      "height": 299,
+      "height": 320,
       "color": "#686868"
     },
     {
@@ -1285,9 +1278,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-11",
       "name": "Mermerna tapeta 11",
-      "src": "/tapete/mermer/mermerTapete11.webp?v=a9ecf74b",
+      "src": "/tapete/mermer/mermerTapete11.webp?v=7b193017",
       "width": 600,
-      "height": 300,
+      "height": 320,
       "color": "#080808"
     },
     {
@@ -1296,9 +1289,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-12",
       "name": "Mermerna tapeta 12",
-      "src": "/tapete/mermer/mermerTapete12.webp?v=265fbe62",
+      "src": "/tapete/mermer/mermerTapete12.webp?v=1edd9f13",
       "width": 600,
-      "height": 300,
+      "height": 320,
       "color": "#b8b8b8"
     },
     {
@@ -1307,9 +1300,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-13",
       "name": "Mermerna tapeta 13",
-      "src": "/tapete/mermer/mermerTapete13.webp?v=8758b0ce",
+      "src": "/tapete/mermer/mermerTapete13.webp?v=e5761bb8",
       "width": 600,
-      "height": 200,
+      "height": 220,
       "color": "#282828"
     },
     {
@@ -1318,9 +1311,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-14",
       "name": "Mermerna tapeta 14",
-      "src": "/tapete/mermer/mermerTapete14.webp?v=a006300d",
+      "src": "/tapete/mermer/mermerTapete14.webp?v=8edcf666",
       "width": 600,
-      "height": 600,
+      "height": 620,
       "color": "#d8c8b8"
     },
     {
@@ -1329,9 +1322,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-15",
       "name": "Mermerna tapeta 15",
-      "src": "/tapete/mermer/mermerTapete15.webp?v=82eaaaab",
+      "src": "/tapete/mermer/mermerTapete15.webp?v=1e14b68d",
       "width": 600,
-      "height": 289,
+      "height": 309,
       "color": "#f8f8f8"
     },
     {
@@ -1340,9 +1333,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-16",
       "name": "Mermerna tapeta 16",
-      "src": "/tapete/mermer/mermerTapete16.webp?v=4361f800",
+      "src": "/tapete/mermer/mermerTapete16.webp?v=80ec6dff",
       "width": 600,
-      "height": 299,
+      "height": 320,
       "color": "#c8a888"
     },
     {
@@ -1351,9 +1344,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-17",
       "name": "Mermerna tapeta 17",
-      "src": "/tapete/mermer/mermerTapete17.webp?v=1c113f05",
+      "src": "/tapete/mermer/mermerTapete17.webp?v=74a04f24",
       "width": 600,
-      "height": 300,
+      "height": 320,
       "color": "#e8c8c8"
     },
     {
@@ -1362,9 +1355,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-18",
       "name": "Mermerna tapeta 18",
-      "src": "/tapete/mermer/mermerTapete18.webp?v=53363418",
+      "src": "/tapete/mermer/mermerTapete18.webp?v=7eda996b",
       "width": 600,
-      "height": 343,
+      "height": 363,
       "color": "#082848"
     },
     {
@@ -1373,10 +1366,10 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-19",
       "name": "Mermerna tapeta 19",
-      "src": "/tapete/mermer/mermerTapete19.webp?v=73478bf3",
+      "src": "/tapete/mermer/mermerTapete19.webp?v=e10c7533",
       "width": 600,
-      "height": 214,
-      "color": "#d8d8c8"
+      "height": 234,
+      "color": "#f8f8f8"
     },
     {
       "id": "tapete/mermer/mermerna-tapeta-20",
@@ -1384,9 +1377,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-20",
       "name": "Mermerna tapeta 20",
-      "src": "/tapete/mermer/mermerTapete20.webp?v=e0230e84",
+      "src": "/tapete/mermer/mermerTapete20.webp?v=0534e277",
       "width": 600,
-      "height": 300,
+      "height": 320,
       "color": "#989898"
     },
     {
@@ -1395,10 +1388,10 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-21",
       "name": "Mermerna tapeta 21",
-      "src": "/tapete/mermer/mermerTapete21.webp?v=0f1009f1",
+      "src": "/tapete/mermer/mermerTapete21.webp?v=4b6fe7e4",
       "width": 600,
-      "height": 342,
-      "color": "#d8d8c8"
+      "height": 363,
+      "color": "#f8f8f8"
     },
     {
       "id": "tapete/mermer/mermerna-tapeta-22",
@@ -1406,9 +1399,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-22",
       "name": "Mermerna tapeta 22",
-      "src": "/tapete/mermer/mermerTapete22.webp?v=eeda408c",
+      "src": "/tapete/mermer/mermerTapete22.webp?v=5c814087",
       "width": 600,
-      "height": 344,
+      "height": 364,
       "color": "#e8d8c8"
     },
     {
@@ -1417,9 +1410,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-23",
       "name": "Mermerna tapeta 23",
-      "src": "/tapete/mermer/mermerTapete23.webp?v=e36299f7",
+      "src": "/tapete/mermer/mermerTapete23.webp?v=cc957650",
       "width": 600,
-      "height": 299,
+      "height": 320,
       "color": "#787878"
     },
     {
@@ -1428,9 +1421,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-24",
       "name": "Mermerna tapeta 24",
-      "src": "/tapete/mermer/mermerTapete24.webp?v=56f5a898",
+      "src": "/tapete/mermer/mermerTapete24.webp?v=b661087c",
       "width": 600,
-      "height": 338,
+      "height": 358,
       "color": "#e8e8e8"
     },
     {
@@ -1439,9 +1432,9 @@
       "collection": "mermer",
       "slug": "mermerna-tapeta-25",
       "name": "Mermerna tapeta 25",
-      "src": "/tapete/mermer/mermerTapete25.webp?v=634e784b",
+      "src": "/tapete/mermer/mermerTapete25.webp?v=1507c928",
       "width": 600,
-      "height": 599,
+      "height": 620,
       "color": "#e8f8f8"
     },
     {
@@ -1450,10 +1443,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-01",
       "name": "Dečiji stiker 01",
-      "src": "/stikeri/decije/stikerDeca1.webp?v=22fdcd6f",
+      "src": "/stikeri/decije/stikerDeca1.webp?v=24e4995a",
       "width": 600,
       "height": 620,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-02",
@@ -1461,10 +1455,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-02",
       "name": "Dečiji stiker 02",
-      "src": "/stikeri/decije/stikerDeca2.webp?v=50bcc620",
+      "src": "/stikeri/decije/stikerDeca2.webp?v=c634ac8f",
       "width": 445,
       "height": 620,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-03",
@@ -1472,10 +1467,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-03",
       "name": "Dečiji stiker 03",
-      "src": "/stikeri/decije/stikerDeca3.webp?v=dfabe690",
+      "src": "/stikeri/decije/stikerDeca3.webp?v=2a3aceeb",
       "width": 600,
       "height": 620,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-04",
@@ -1483,10 +1479,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-04",
       "name": "Dečiji stiker 04",
-      "src": "/stikeri/decije/stikerDeca4.webp?v=68853cf6",
+      "src": "/stikeri/decije/stikerDeca4.webp?v=f9fdbfe3",
       "width": 600,
       "height": 620,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-05",
@@ -1494,10 +1491,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-05",
       "name": "Dečiji stiker 05",
-      "src": "/stikeri/decije/stikerDeca5.webp?v=41e26d48",
+      "src": "/stikeri/decije/stikerDeca5.webp?v=97c6df18",
       "width": 516,
       "height": 620,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-06",
@@ -1505,10 +1503,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-06",
       "name": "Dečiji stiker 06",
-      "src": "/stikeri/decije/stikerDeca6.webp?v=a9083de6",
+      "src": "/stikeri/decije/stikerDeca6.webp?v=87c98fdb",
       "width": 484,
       "height": 620,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-07",
@@ -1516,10 +1515,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-07",
       "name": "Dečiji stiker 07",
-      "src": "/stikeri/decije/stikerDeca7.webp?v=6d4789b7",
+      "src": "/stikeri/decije/stikerDeca7.webp?v=e0f1c5a8",
       "width": 600,
       "height": 620,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-08",
@@ -1527,10 +1527,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-08",
       "name": "Dečiji stiker 08",
-      "src": "/stikeri/decije/stikerDeca8.webp?v=66f690b5",
+      "src": "/stikeri/decije/stikerDeca8.webp?v=dc4b6a49",
       "width": 600,
       "height": 273,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-09",
@@ -1538,10 +1539,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-09",
       "name": "Dečiji stiker 09",
-      "src": "/stikeri/decije/stikerDeca9.webp?v=a9900d0b",
+      "src": "/stikeri/decije/stikerDeca9.webp?v=cc75d106",
       "width": 600,
       "height": 308,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-10",
@@ -1549,10 +1551,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-10",
       "name": "Dečiji stiker 10",
-      "src": "/stikeri/decije/stikerDeca10.webp?v=52169a7a",
+      "src": "/stikeri/decije/stikerDeca10.webp?v=ce757a29",
       "width": 600,
-      "height": 275,
-      "color": "#f8f8f8"
+      "height": 291,
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-11",
@@ -1560,10 +1563,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-11",
       "name": "Dečiji stiker 11",
-      "src": "/stikeri/decije/stikerDeca11.webp?v=5714c94b",
+      "src": "/stikeri/decije/stikerDeca11.webp?v=768f122e",
       "width": 600,
-      "height": 294,
-      "color": "#f8f8f8"
+      "height": 315,
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-12",
@@ -1571,10 +1575,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-12",
       "name": "Dečiji stiker 12",
-      "src": "/stikeri/decije/stikerDeca12.webp?v=ee060769",
+      "src": "/stikeri/decije/stikerDeca12.webp?v=d2b28337",
       "width": 600,
-      "height": 600,
-      "color": "#d8d8d8"
+      "height": 620,
+      "color": "#d8d8d8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-13",
@@ -1582,10 +1587,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-13",
       "name": "Dečiji stiker 13",
-      "src": "/stikeri/decije/stikerDeca13.webp?v=c9eee33b",
+      "src": "/stikeri/decije/stikerDeca13.webp?v=0f3ac92a",
       "width": 600,
       "height": 620,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-14",
@@ -1593,10 +1599,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-14",
       "name": "Dečiji stiker 14",
-      "src": "/stikeri/decije/stikerDeca14.webp?v=620cc7d1",
+      "src": "/stikeri/decije/stikerDeca14.webp?v=dffc414c",
       "width": 600,
-      "height": 599,
-      "color": "#f8f8f8"
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-15",
@@ -1604,10 +1611,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-15",
       "name": "Dečiji stiker 15",
-      "src": "/stikeri/decije/stikerDeca15.webp?v=9e35d101",
+      "src": "/stikeri/decije/stikerDeca15.webp?v=33f8e02e",
       "width": 600,
-      "height": 600,
-      "color": "#281828"
+      "height": 620,
+      "color": "#281828",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-16",
@@ -1615,10 +1623,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-16",
       "name": "Dečiji stiker 16",
-      "src": "/stikeri/decije/stikerDeca16.webp?v=a9108326",
+      "src": "/stikeri/decije/stikerDeca16.webp?v=c7b89430",
       "width": 600,
       "height": 620,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": true
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-17",
@@ -1626,10 +1635,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-17",
       "name": "Dečiji stiker 17",
-      "src": "/stikeri/decije/stikerDeca17.webp?v=7b887fb0",
+      "src": "/stikeri/decije/stikerDeca17.webp?v=0e68a6af",
       "width": 600,
-      "height": 299,
-      "color": "#086878"
+      "height": 320,
+      "color": "#086878",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-18",
@@ -1637,10 +1647,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-18",
       "name": "Dečiji stiker 18",
-      "src": "/stikeri/decije/stikerDeca18.webp?v=a6f12354",
+      "src": "/stikeri/decije/stikerDeca18.webp?v=15bb1b8b",
       "width": 600,
-      "height": 400,
-      "color": "#d8d8d8"
+      "height": 420,
+      "color": "#d8d8d8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-19",
@@ -1648,10 +1659,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-19",
       "name": "Dečiji stiker 19",
-      "src": "/stikeri/decije/stikerDeca19.webp?v=e0609d1e",
+      "src": "/stikeri/decije/stikerDeca19.webp?v=c03fc05f",
       "width": 600,
       "height": 620,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-20",
@@ -1659,10 +1671,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-20",
       "name": "Dečiji stiker 20",
-      "src": "/stikeri/decije/stikerDeca20.webp?v=f5959752",
+      "src": "/stikeri/decije/stikerDeca20.webp?v=0128d49a",
       "width": 600,
       "height": 499,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": true
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-21",
@@ -1670,10 +1683,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-21",
       "name": "Dečiji stiker 21",
-      "src": "/stikeri/decije/stikerDeca21.webp?v=bb769d2e",
+      "src": "/stikeri/decije/stikerDeca21.webp?v=b74ae243",
       "width": 600,
-      "height": 428,
-      "color": "#f8f8f8"
+      "height": 445,
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-22",
@@ -1681,10 +1695,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-22",
       "name": "Dečiji stiker 22",
-      "src": "/stikeri/decije/stikerDeca22.webp?v=b1972141",
+      "src": "/stikeri/decije/stikerDeca22.webp?v=f136bd1e",
       "width": 480,
       "height": 620,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-23",
@@ -1692,10 +1707,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-23",
       "name": "Dečiji stiker 23",
-      "src": "/stikeri/decije/stikerDeca23.webp?v=892eac88",
+      "src": "/stikeri/decije/stikerDeca23.webp?v=af847842",
       "width": 600,
-      "height": 450,
-      "color": "#f8f8f8"
+      "height": 470,
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-24",
@@ -1703,10 +1719,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-24",
       "name": "Dečiji stiker 24",
-      "src": "/stikeri/decije/stikerDeca24.webp?v=0f2b64db",
+      "src": "/stikeri/decije/stikerDeca24.webp?v=7ef0c62c",
       "width": 424,
-      "height": 598,
-      "color": "#f8f8f8"
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-25",
@@ -1714,10 +1731,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-25",
       "name": "Dečiji stiker 25",
-      "src": "/stikeri/decije/stikerDeca25.webp?v=3942f05d",
+      "src": "/stikeri/decije/stikerDeca25.webp?v=0291b58f",
       "width": 600,
-      "height": 395,
-      "color": "#f8f8f8"
+      "height": 411,
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-26",
@@ -1725,10 +1743,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-26",
       "name": "Dečiji stiker 26",
-      "src": "/stikeri/decije/stikerDeca26.webp?v=cf554556",
+      "src": "/stikeri/decije/stikerDeca26.webp?v=5b59626e",
       "width": 600,
       "height": 620,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-27",
@@ -1736,10 +1755,11 @@
       "collection": "decije",
       "slug": "deciji-stiker-27",
       "name": "Dečiji stiker 27",
-      "src": "/stikeri/decije/stikerDeca27.webp?v=6d7fba02",
+      "src": "/stikeri/decije/stikerDeca27.webp?v=3cee729a",
       "width": 600,
       "height": 546,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-01",
@@ -1747,10 +1767,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-01",
       "name": "Stiker za sobu 01",
-      "src": "/stikeri/soba/stikeriSoba1.webp?v=946e1a32",
+      "src": "/stikeri/soba/stikeriSoba1.webp?v=f7b763fc",
       "width": 600,
-      "height": 410,
-      "color": "#f8f8f8"
+      "height": 430,
+      "color": "#f8f8f8",
+      "recolorable": true
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-02",
@@ -1758,10 +1779,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-02",
       "name": "Stiker za sobu 02",
-      "src": "/stikeri/soba/stikeriSoba2.webp?v=8760b600",
+      "src": "/stikeri/soba/stikeriSoba2.webp?v=52b4e1f8",
       "width": 600,
       "height": 420,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-03",
@@ -1769,10 +1791,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-03",
       "name": "Stiker za sobu 03",
-      "src": "/stikeri/soba/stikeriSoba3.webp?v=8849c21e",
+      "src": "/stikeri/soba/stikeriSoba3.webp?v=c7eb779a",
       "width": 600,
-      "height": 540,
-      "color": "#e8e8e8"
+      "height": 620,
+      "color": "#e8e8e8",
+      "recolorable": true
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-04",
@@ -1780,10 +1803,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-04",
       "name": "Stiker za sobu 04",
-      "src": "/stikeri/soba/stikeriSoba4.webp?v=244c0931",
+      "src": "/stikeri/soba/stikeriSoba4.webp?v=9b7b5c5f",
       "width": 600,
-      "height": 599,
-      "color": "#f8f8f8"
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-05",
@@ -1791,10 +1815,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-05",
       "name": "Stiker za sobu 05",
-      "src": "/stikeri/soba/stikeriSoba5.webp?v=1f99f891",
-      "width": 574,
-      "height": 522,
-      "color": "#f8f8f8"
+      "src": "/stikeri/soba/stikeriSoba5.webp?v=ef3fac04",
+      "width": 600,
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-06",
@@ -1802,10 +1827,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-06",
       "name": "Stiker za sobu 06",
-      "src": "/stikeri/soba/stikeriSoba6.webp?v=a7c1ad75",
+      "src": "/stikeri/soba/stikeriSoba6.webp?v=178eef08",
       "width": 379,
-      "height": 600,
-      "color": "#f8f8f8"
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-07",
@@ -1813,10 +1839,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-07",
       "name": "Stiker za sobu 07",
-      "src": "/stikeri/soba/stikeriSoba7.webp?v=b59707e5",
+      "src": "/stikeri/soba/stikeriSoba7.webp?v=fe249b70",
       "width": 600,
-      "height": 358,
-      "color": "#f8f8f8"
+      "height": 375,
+      "color": "#f8f8f8",
+      "recolorable": true
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-08",
@@ -1824,10 +1851,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-08",
       "name": "Stiker za sobu 08",
-      "src": "/stikeri/soba/stikeriSoba8.webp?v=461e3173",
+      "src": "/stikeri/soba/stikeriSoba8.webp?v=244f2ee0",
       "width": 600,
       "height": 410,
-      "color": "#f8f8f8"
+      "color": "#f8f8f8",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-09",
@@ -1835,10 +1863,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-09",
       "name": "Stiker za sobu 09",
-      "src": "/stikeri/soba/stikeriSoba9.webp?v=c4c9ac54",
+      "src": "/stikeri/soba/stikeriSoba9.webp?v=563c6845",
       "width": 600,
       "height": 620,
-      "color": "#f8f8e8"
+      "color": "#f8f8e8",
+      "recolorable": true
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-10",
@@ -1846,10 +1875,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-10",
       "name": "Stiker za sobu 10",
-      "src": "/stikeri/soba/stikeriSoba10.webp?v=4c229cef",
-      "width": 1368,
-      "height": 687,
-      "color": "#f8f8f8"
+      "src": "/stikeri/soba/stikeriSoba10.webp?v=265e2309",
+      "width": 600,
+      "height": 320,
+      "color": "#f8f8f8",
+      "recolorable": true
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-11",
@@ -1857,10 +1887,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-11",
       "name": "Stiker za sobu 11",
-      "src": "/stikeri/soba/stikeriSoba11.webp?v=1e4878fe",
-      "width": 976,
-      "height": 1016,
-      "color": "#f8f8f8"
+      "src": "/stikeri/soba/stikeriSoba11.webp?v=50c18c9d",
+      "width": 600,
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-12",
@@ -1868,10 +1899,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-12",
       "name": "Stiker za sobu 12",
-      "src": "/stikeri/soba/stikeriSoba12.webp?v=4e38f57c",
+      "src": "/stikeri/soba/stikeriSoba12.webp?v=f6edab2f",
       "width": 600,
-      "height": 594,
-      "color": "#f8f8f8"
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-13",
@@ -1879,10 +1911,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-13",
       "name": "Stiker za sobu 13",
-      "src": "/stikeri/soba/stikeriSoba13.webp?v=87101707",
+      "src": "/stikeri/soba/stikeriSoba13.webp?v=ab506e29",
       "width": 600,
       "height": 420,
-      "color": "#080808"
+      "color": "#080808",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-14",
@@ -1890,10 +1923,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-14",
       "name": "Stiker za sobu 14",
-      "src": "/stikeri/soba/stikeriSoba14.webp?v=22947f82",
-      "width": 1216,
-      "height": 848,
-      "color": "#282838"
+      "src": "/stikeri/soba/stikeriSoba14.webp?v=0194287a",
+      "width": 600,
+      "height": 420,
+      "color": "#181828",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-15",
@@ -1901,10 +1935,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-15",
       "name": "Stiker za sobu 15",
-      "src": "/stikeri/soba/stikeriSoba15.webp?v=4fef160b",
-      "width": 1120,
-      "height": 872,
-      "color": "#181848"
+      "src": "/stikeri/soba/stikeriSoba15.webp?v=0d8bb7c6",
+      "width": 600,
+      "height": 471,
+      "color": "#181848",
+      "recolorable": false
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-16",
@@ -1912,285 +1947,11 @@
       "collection": "soba",
       "slug": "stiker-za-sobu-16",
       "name": "Stiker za sobu 16",
-      "src": "/stikeri/soba/stikeriSoba16.webp?v=93c7885d",
+      "src": "/stikeri/soba/stikeriSoba16.webp?v=2f780c08",
       "width": 600,
-      "height": 569,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-01",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-01",
-      "name": "Motiv 01",
-      "src": "/slike-na-platnu/slikePlatno1.jpg?v=ae64a3ed",
-      "width": 1500,
-      "height": 1107,
-      "color": "#88a8c8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-02",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-02",
-      "name": "Motiv 02",
-      "src": "/slike-na-platnu/slikePlatno2.jpg?v=f583779c",
-      "width": 1500,
-      "height": 1500,
-      "color": "#c8b8d8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-03",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-03",
-      "name": "Motiv 03",
-      "src": "/slike-na-platnu/slikePlatno3.jpg?v=8eb5d28e",
-      "width": 1500,
-      "height": 826,
-      "color": "#080818"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-04",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-04",
-      "name": "Motiv 04",
-      "src": "/slike-na-platnu/slikePlatno4.jpg?v=0be42322",
-      "width": 1500,
-      "height": 935,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-05",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-05",
-      "name": "Motiv 05",
-      "src": "/slike-na-platnu/slikePlatno5.jpg?v=f9fcdea0",
-      "width": 1340,
-      "height": 655,
-      "color": "#c8e8e8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-06",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-06",
-      "name": "Motiv 06",
-      "src": "/slike-na-platnu/slikePlatno6.jpg?v=90670b80",
-      "width": 1500,
-      "height": 1500,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-07",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-07",
-      "name": "Motiv 07",
-      "src": "/slike-na-platnu/slikePlatno7.jpg?v=a67b3cbb",
-      "width": 1160,
-      "height": 856,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-08",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-08",
-      "name": "Motiv 08",
-      "src": "/slike-na-platnu/slikePlatno8.jpg?v=b4ddfd4b",
-      "width": 1283,
-      "height": 689,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-09",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-09",
-      "name": "Motiv 09",
-      "src": "/slike-na-platnu/slikePlatno9.jpg?v=9faa1f51",
-      "width": 968,
-      "height": 1032,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-10",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-10",
-      "name": "Motiv 10",
-      "src": "/slike-na-platnu/slikePlatno10.jpg?v=a60ddb2d",
-      "width": 1500,
-      "height": 803,
-      "color": "#f8f8e8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-11",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-11",
-      "name": "Motiv 11",
-      "src": "/slike-na-platnu/slikePlatno11.jpg?v=8fb20a45",
-      "width": 1500,
-      "height": 838,
-      "color": "#f8e8d8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-12",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-12",
-      "name": "Motiv 12",
-      "src": "/slike-na-platnu/slikePlatno12.jpg?v=4a589d00",
-      "width": 1500,
-      "height": 949,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-13",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-13",
-      "name": "Motiv 13",
-      "src": "/slike-na-platnu/slikePlatno13.jpg?v=fe3269ba",
-      "width": 1280,
-      "height": 776,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-14",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-14",
-      "name": "Motiv 14",
-      "src": "/slike-na-platnu/slikePlatno14.jpg?v=514483eb",
-      "width": 1500,
-      "height": 812,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-15",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-15",
-      "name": "Motiv 15",
-      "src": "/slike-na-platnu/slikePlatno15.jpg?v=de8110ab",
-      "width": 1500,
-      "height": 803,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-16",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-16",
-      "name": "Motiv 16",
-      "src": "/slike-na-platnu/slikePlatno16.jpg?v=15711883",
-      "width": 1280,
-      "height": 731,
-      "color": "#e8e8e8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-17",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-17",
-      "name": "Motiv 17",
-      "src": "/slike-na-platnu/slikePlatno17.jpg?v=a4a99815",
-      "width": 1500,
-      "height": 748,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-18",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-18",
-      "name": "Motiv 18",
-      "src": "/slike-na-platnu/slikePlatno18.jpg?v=a7bdb109",
-      "width": 1500,
-      "height": 996,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-19",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-19",
-      "name": "Motiv 19",
-      "src": "/slike-na-platnu/slikePlatno19.jpg?v=3f8239de",
-      "width": 1500,
-      "height": 1000,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-20",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-20",
-      "name": "Motiv 20",
-      "src": "/slike-na-platnu/slikePlatno20.jpg?v=9521cc62",
-      "width": 1500,
-      "height": 748,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-21",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-21",
-      "name": "Motiv 21",
-      "src": "/slike-na-platnu/slikePlatno21.jpg?v=a5b3b664",
-      "width": 1500,
-      "height": 750,
-      "color": "#081828"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-22",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-22",
-      "name": "Motiv 22",
-      "src": "/slike-na-platnu/slikePlatno22.jpg?v=370540b0",
-      "width": 1500,
-      "height": 469,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-23",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-23",
-      "name": "Motiv 23",
-      "src": "/slike-na-platnu/slikePlatno23.jpg?v=e302dbea",
-      "width": 1500,
-      "height": 430,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-24",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-24",
-      "name": "Motiv 24",
-      "src": "/slike-na-platnu/slikePlatno24.jpg?v=362547bd",
-      "width": 1500,
-      "height": 758,
-      "color": "#f8f8f8"
-    },
-    {
-      "id": "slike-na-platnu/motivi/motiv-25",
-      "category": "slike-na-platnu",
-      "collection": "motivi",
-      "slug": "motiv-25",
-      "name": "Motiv 25",
-      "src": "/slike-na-platnu/slikePlatno25.jpg?v=b0e28b32",
-      "width": 1500,
-      "height": 570,
-      "color": "#f8f8f8"
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
     }
   ]
 }

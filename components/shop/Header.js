@@ -11,10 +11,8 @@ function searchIndex() {
   const collectionLabel = (d) => collections.find((c) => c.category === d.category && c.slug === d.collection)?.label || "";
   return [
     ...CATEGORIES.map((c) => ({ name: c.label, href: `/${c.slug}`, context: "Kategorija" })),
-    ...collections
-      .filter((c) => c.category !== "slike-na-platnu")
-      .map((c) => ({ name: c.label, href: `/${c.category}/${c.slug}`, context: `Kolekcija, ${c.categoryLabel.toLowerCase()}` })),
-    ...allDesigns().map((d) => ({ name: d.name, href: designHref(d), context: d.category === "slike-na-platnu" ? "Slike na platnu" : collectionLabel(d), src: d.src })),
+    ...collections.map((c) => ({ name: c.label, href: `/${c.category}/${c.slug}`, context: `Kolekcija, ${c.categoryLabel.toLowerCase()}` })),
+    ...allDesigns().map((d) => ({ name: d.name, href: designHref(d), context: collectionLabel(d), src: d.src })),
   ];
 }
 
@@ -32,7 +30,7 @@ export default function Header({ announcement, contact }) {
       {/* Utility bar: what we do (or the admin's announcement), phone and Instagram */}
       <div className="bg-teal text-[0.8125rem] text-util">
         <div className="page flex min-h-[2.375rem] flex-wrap items-center justify-center gap-x-6 gap-y-1 py-1.5 lg:justify-between">
-          <p className={announcement ? "text-center" : "hidden lg:block"}>{announcement || "Foto tapete, zidni stikeri i slike — štampa po meri"}</p>
+          <p className={announcement ? "text-center" : "hidden lg:block"}>{announcement || "Foto tapete, zidni stikeri i nalepnice — štampa po meri"}</p>
           <p className="flex gap-6">
             <a href={tel} className="no-underline hover:underline">
               {contact.phone}

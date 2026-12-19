@@ -11,7 +11,7 @@ export default function Footer({ contact }) {
       <div className="page grid gap-9 py-14 md:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)] md:gap-12 md:pb-[4.5rem] md:pt-20">
         <div>
           <p className="font-display text-[2rem] uppercase leading-none tracking-[0.06em]">PLANETATAPETA</p>
-          <p className="mt-4 max-w-[36ch] text-foot-2">Foto tapete, zidni stikeri, slike na platnu i pleksiglasu i izrada nalepnica. Štampamo po meri, u Beogradu.</p>
+          <p className="mt-4 max-w-[36ch] text-foot-2">Foto tapete, zidni stikeri i izrada nalepnica. Štampamo po meri, u Beogradu.</p>
         </div>
 
         <nav aria-label="Proizvodi u podnožju">

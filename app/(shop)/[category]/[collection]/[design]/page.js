@@ -5,9 +5,7 @@ import { allDesigns, findDesign } from "@/lib/catalog";
 // Unknown slugs get notFound() below; see app/(shop)/[category]/page.js for why dynamicParams stays on.
 
 export const generateStaticParams = () =>
-  allDesigns()
-    .filter((d) => d.category !== "slike-na-platnu")
-    .map((d) => ({ category: d.category, collection: d.collection, design: d.slug }));
+  allDesigns().map((d) => ({ category: d.category, collection: d.collection, design: d.slug }));
 
 export async function generateMetadata({ params }) {
   const { category, collection, design } = await params;

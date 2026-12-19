@@ -9,35 +9,35 @@ const price = (category, raw) => {
 };
 
 test("wallpaper: area × material rate, matching the original configurator", () => {
-  // 300 × 240 cm = 7.2 m² × 700 RSD
-  assert.equal(price("tapete", { material: "klasik", width: 300, height: 240 }).total, 5040);
-  assert.equal(price("tapete", { material: "reljefne", width: 300, height: 240 }).total, 7920);
+  // 300 × 240 cm = 7.2 m² × 900 RSD
+  assert.equal(price("tapete", { material: "klasik", width: 300, height: 240 }).total, 6480);
+  assert.equal(price("tapete", { material: "samolepljive", width: 300, height: 240 }).total, 9360);
+  assert.equal(price("tapete", { material: "reljefne", width: 300, height: 240 }).total, 11880);
 });
 
-test("wallpaper: installation adds 500 RSD/m² and a 2.000 RSD call-out fee below 20 m²", () => {
+test("wallpaper: installation adds 600 RSD/m² and a 2.000 RSD call-out fee below 20 m²", () => {
   const small = price("tapete", { material: "klasik", width: 300, height: 240, installation: true });
-  assert.equal(small.total, 5040 + 3600 + 2000);
+  assert.equal(small.total, 6480 + 4320 + 2000);
   assert.equal(small.lines.length, 3);
 
   const large = price("tapete", { material: "klasik", width: 1000, height: 250, installation: true }); // 25 m²
-  assert.equal(large.total, 17500 + 12500);
+  assert.equal(large.total, 22500 + 15000);
 });
 
-test("wall stickers: contour cut surcharge and 1.000 RSD minimum", () => {
-  assert.equal(price("zidni-stikeri", { material: "standard", width: 100, height: 100, contourCut: true }).total, 1900);
-  const tiny = price("zidni-stikeri", { material: "standard", width: 10, height: 10, contourCut: false });
-  assert.equal(tiny.total, 1000);
+test("wall stickers: three fixed sizes, area × the rate for that size", () => {
+  assert.equal(price("zidni-stikeri", { size: "mala" }).total, 1225); // 0,35 m² × 3500
+  assert.equal(price("zidni-stikeri", { size: "srednja" }).total, 2170); // 0,70 m² × 3100
+  assert.equal(price("zidni-stikeri", { size: "velika" }).total, 3655); // 1,3289 m² × 2750
+  assert.equal(price("zidni-stikeri", { size: "mala", color: "crvena" }).total, 1225);
 });
 
-test("canvas: presets use fixed prices, custom sizes round to 100 RSD", () => {
-  assert.equal(price("slike-na-platnu", { layout: "5", size: "medium", edge: "mirror" }).total, 9200);
-  assert.equal(price("slike-na-platnu", { layout: "1", size: "small", edge: "black" }).total, 2900);
-  // 1-panel custom 80 × 60: 0.48 m² × 5000 + 1500 = 3900
-  assert.equal(price("slike-na-platnu", { layout: "1", size: "custom", width: 80, height: 60, edge: "white" }).total, 3900);
+test("wall stickers: unknown sizes and colours are rejected, dimensions are ignored", () => {
+  assert.equal(validateOptions("zidni-stikeri", { size: "ogromna" }).ok, false);
+  assert.equal(validateOptions("zidni-stikeri", { size: "mala", color: "neonska" }).ok, false);
+  assert.deepEqual(validateOptions("zidni-stikeri", { size: "mala", width: 5000, height: 100 }).options, { size: "mala" });
 });
 
-test("plexiglass and sticker printing", () => {
-  assert.equal(price("slike-na-pleksiglasu", { size: "105x117" }).total, 10500);
+test("sticker printing", () => {
   const stickers = price("izrada-nalepnica", {
     ...PRICING["izrada-nalepnica"].defaults,
     width: 2,
@@ -54,13 +54,11 @@ test("rejects zero, negative, fractional, huge and non-numeric dimensions", () =
     assert.equal(result.ok, false, `width ${width} should be rejected`);
     assert.ok(result.errors.width);
   }
-  assert.equal(validateOptions("zidni-stikeri", { material: "standard", width: 5000, height: 100 }).ok, false);
 });
 
-test("rejects unknown materials, layouts and presets from another layout", () => {
+test("rejects unknown materials and quantities", () => {
   assert.equal(validateOptions("tapete", { material: "zlato", width: 300, height: 240 }).ok, false);
-  assert.equal(validateOptions("slike-na-platnu", { layout: "7", size: "medium", edge: "mirror" }).ok, false);
-  assert.equal(validateOptions("slike-na-platnu", { layout: "1", size: "giant", edge: "mirror" }).ok, false);
+  assert.equal(validateOptions("slike-na-platnu", { layout: "1", size: "small", edge: "mirror" }).ok, false);
   assert.equal(validateOptions("izrada-nalepnica", { ...PRICING["izrada-nalepnica"].defaults, pieces: 7 }).ok, false);
 });
 
@@ -83,7 +81,7 @@ test("identical configurations produce the same cart key regardless of field ord
 
 test("admin price overrides change what is charged, and clearing them restores the defaults", () => {
   const options = validateOptions("tapete", { material: "klasik", width: 300, height: 240, installation: false }).options;
-  assert.equal(calculatePrice("tapete", options).total, 5040);
+  assert.equal(calculatePrice("tapete", options).total, 6480);
   try {
     applyPriceOverrides({ "tapete.klasik": 800, "nalepnice.cm2": 0.4 });
     assert.equal(PRICING.tapete.materials[0].pricePerM2, 800);
@@ -92,20 +90,20 @@ test("admin price overrides change what is charged, and clearing them restores t
   } finally {
     applyPriceOverrides({});
   }
-  assert.equal(calculatePrice("tapete", options).total, 5040);
+  assert.equal(calculatePrice("tapete", options).total, 6480);
   assert.ok(PRICE_FIELDS.every((f) => typeof defaultPrice(f) === "number" && defaultPrice(f) > 0));
 });
 
 test("price overrides accept positive whole dinars (decimals only per cm²) and keep only real changes", () => {
   const { ok, values, errors } = validatePriceOverrides({
-    "tapete.klasik": "700", // same as default: not stored
+    "tapete.klasik": "900", // same as default: not stored
     "tapete.reljefne": "1200",
     "nalepnice.cm2": "0,38",
-    "platno.1.small": "12.5",
-    "pleksiglas.90x100": -1,
+    "zidni-stikeri.mala": "12.5",
+    "tapete.ugradnja": -1,
     "unknown.key": 5,
   });
   assert.equal(ok, false);
   assert.deepEqual(values, { "tapete.reljefne": 1200, "nalepnice.cm2": 0.38 });
-  assert.deepEqual(Object.keys(errors).sort(), ["platno.1.small", "pleksiglas.90x100"]);
+  assert.deepEqual(Object.keys(errors).sort(), ["tapete.ugradnja", "zidni-stikeri.mala"]);
 });

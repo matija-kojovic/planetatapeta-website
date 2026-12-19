@@ -12,8 +12,6 @@ import CartThumb from "./CartThumb";
 const CATEGORY_LABELS = {
   tapete: "Tapete",
   "zidni-stikeri": "Zidni stikeri",
-  "slike-na-platnu": "Slike na platnu",
-  "slike-na-pleksiglasu": "Slike na pleksiglasu",
   "izrada-nalepnica": "Izrada nalepnica",
   [FIXED_PRODUCT]: "Proizvod",
 };
@@ -24,7 +22,7 @@ function summary(item) {
   const { ok, options } = validateOptions(item.category, item.options);
   if (!ok) return "";
   return describeOptions(item.category, options)
-    .map(([label, value]) => (value === "Da" || value === "Ne" ? `${label}: ${value.toLowerCase()}` : value))
+    .map(([label, value]) => (value === "Da" || value === "Ne" || label === "Boja stikera" ? `${label}: ${value.toLowerCase()}` : value))
     .join(" · ");
 }
 
