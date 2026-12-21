@@ -74,7 +74,21 @@ for (const source of SOURCES) {
   }
 }
 
-const collections = SOURCES.map(({ category, collection, label, singular }) => ({
+// Single-colour stickers ("boja po izboru") form their own collection, numbered
+// in folder order (dečiji first). Same grouping as in Supabase; their ids keep
+// the original address, which redirects to the new one.
+const COLOUR_COLLECTION = { category: "zidni-stikeri", collection: "u-boji", label: "Stikeri u boji po izboru", singular: "Stiker u boji", slugBase: "stiker-u-boji" };
+designs
+  .filter((d) => d.category === COLOUR_COLLECTION.category && d.recolorable)
+  .forEach((d, i) => {
+    d.collection = COLOUR_COLLECTION.collection;
+    d.slug = `${COLOUR_COLLECTION.slugBase}-${pad(i + 1)}`;
+    d.name = `${COLOUR_COLLECTION.singular} ${pad(i + 1)}`;
+  });
+const ORDER = [...SOURCES.filter((s) => s.category === "tapete"), COLOUR_COLLECTION, ...SOURCES.filter((s) => s.category !== "tapete")];
+designs.sort((a, b) => ORDER.findIndex((s) => s.category === a.category && s.collection === a.collection) - ORDER.findIndex((s) => s.category === b.category && s.collection === b.collection));
+
+const collections = ORDER.map(({ category, collection, label, singular }) => ({
   category,
   slug: collection,
   label,

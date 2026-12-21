@@ -37,17 +37,24 @@
     },
     {
       "category": "zidni-stikeri",
+      "slug": "u-boji",
+      "label": "Stikeri u boji po izboru",
+      "singular": "Stiker u boji",
+      "count": 13
+    },
+    {
+      "category": "zidni-stikeri",
       "slug": "decije",
       "label": "Dečiji stikeri",
       "singular": "Dečiji stiker",
-      "count": 27
+      "count": 25
     },
     {
       "category": "zidni-stikeri",
       "slug": "soba",
       "label": "Stikeri za sobu",
       "singular": "Stiker za sobu",
-      "count": 16
+      "count": 5
     }
   ],
   "designs": [
@@ -1438,6 +1445,162 @@
       "color": "#e8f8f8"
     },
     {
+      "id": "zidni-stikeri/decije/deciji-stiker-16",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-01",
+      "name": "Stiker u boji 01",
+      "src": "/stikeri/decije/stikerDeca16.webp?v=c7b89430",
+      "width": 600,
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
+    },
+    {
+      "id": "zidni-stikeri/decije/deciji-stiker-20",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-02",
+      "name": "Stiker u boji 02",
+      "src": "/stikeri/decije/stikerDeca20.webp?v=0128d49a",
+      "width": 600,
+      "height": 499,
+      "color": "#f8f8f8",
+      "recolorable": true
+    },
+    {
+      "id": "zidni-stikeri/soba/stiker-za-sobu-01",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-03",
+      "name": "Stiker u boji 03",
+      "src": "/stikeri/soba/stikeriSoba1.webp?v=f7b763fc",
+      "width": 600,
+      "height": 430,
+      "color": "#f8f8f8",
+      "recolorable": true
+    },
+    {
+      "id": "zidni-stikeri/soba/stiker-za-sobu-03",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-04",
+      "name": "Stiker u boji 04",
+      "src": "/stikeri/soba/stikeriSoba3.webp?v=c7eb779a",
+      "width": 600,
+      "height": 620,
+      "color": "#e8e8e8",
+      "recolorable": true
+    },
+    {
+      "id": "zidni-stikeri/soba/stiker-za-sobu-04",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-05",
+      "name": "Stiker u boji 05",
+      "src": "/stikeri/soba/stikeriSoba4.webp?v=9b7b5c5f",
+      "width": 600,
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
+    },
+    {
+      "id": "zidni-stikeri/soba/stiker-za-sobu-05",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-06",
+      "name": "Stiker u boji 06",
+      "src": "/stikeri/soba/stikeriSoba5.webp?v=ef3fac04",
+      "width": 600,
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
+    },
+    {
+      "id": "zidni-stikeri/soba/stiker-za-sobu-06",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-07",
+      "name": "Stiker u boji 07",
+      "src": "/stikeri/soba/stikeriSoba6.webp?v=178eef08",
+      "width": 379,
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
+    },
+    {
+      "id": "zidni-stikeri/soba/stiker-za-sobu-07",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-08",
+      "name": "Stiker u boji 08",
+      "src": "/stikeri/soba/stikeriSoba7.webp?v=fe249b70",
+      "width": 600,
+      "height": 375,
+      "color": "#f8f8f8",
+      "recolorable": true
+    },
+    {
+      "id": "zidni-stikeri/soba/stiker-za-sobu-09",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-09",
+      "name": "Stiker u boji 09",
+      "src": "/stikeri/soba/stikeriSoba9.webp?v=563c6845",
+      "width": 600,
+      "height": 620,
+      "color": "#f8f8e8",
+      "recolorable": true
+    },
+    {
+      "id": "zidni-stikeri/soba/stiker-za-sobu-10",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-10",
+      "name": "Stiker u boji 10",
+      "src": "/stikeri/soba/stikeriSoba10.webp?v=265e2309",
+      "width": 600,
+      "height": 320,
+      "color": "#f8f8f8",
+      "recolorable": true
+    },
+    {
+      "id": "zidni-stikeri/soba/stiker-za-sobu-11",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-11",
+      "name": "Stiker u boji 11",
+      "src": "/stikeri/soba/stikeriSoba11.webp?v=50c18c9d",
+      "width": 600,
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
+    },
+    {
+      "id": "zidni-stikeri/soba/stiker-za-sobu-12",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-12",
+      "name": "Stiker u boji 12",
+      "src": "/stikeri/soba/stikeriSoba12.webp?v=f6edab2f",
+      "width": 600,
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
+    },
+    {
+      "id": "zidni-stikeri/soba/stiker-za-sobu-16",
+      "category": "zidni-stikeri",
+      "collection": "u-boji",
+      "slug": "stiker-u-boji-13",
+      "name": "Stiker u boji 13",
+      "src": "/stikeri/soba/stikeriSoba16.webp?v=2f780c08",
+      "width": 600,
+      "height": 620,
+      "color": "#f8f8f8",
+      "recolorable": true
+    },
+    {
       "id": "zidni-stikeri/decije/deciji-stiker-01",
       "category": "zidni-stikeri",
       "collection": "decije",
@@ -1618,18 +1781,6 @@
       "recolorable": false
     },
     {
-      "id": "zidni-stikeri/decije/deciji-stiker-16",
-      "category": "zidni-stikeri",
-      "collection": "decije",
-      "slug": "deciji-stiker-16",
-      "name": "Dečiji stiker 16",
-      "src": "/stikeri/decije/stikerDeca16.webp?v=c7b89430",
-      "width": 600,
-      "height": 620,
-      "color": "#f8f8f8",
-      "recolorable": true
-    },
-    {
       "id": "zidni-stikeri/decije/deciji-stiker-17",
       "category": "zidni-stikeri",
       "collection": "decije",
@@ -1664,18 +1815,6 @@
       "height": 620,
       "color": "#f8f8f8",
       "recolorable": false
-    },
-    {
-      "id": "zidni-stikeri/decije/deciji-stiker-20",
-      "category": "zidni-stikeri",
-      "collection": "decije",
-      "slug": "deciji-stiker-20",
-      "name": "Dečiji stiker 20",
-      "src": "/stikeri/decije/stikerDeca20.webp?v=0128d49a",
-      "width": 600,
-      "height": 499,
-      "color": "#f8f8f8",
-      "recolorable": true
     },
     {
       "id": "zidni-stikeri/decije/deciji-stiker-21",
@@ -1762,18 +1901,6 @@
       "recolorable": false
     },
     {
-      "id": "zidni-stikeri/soba/stiker-za-sobu-01",
-      "category": "zidni-stikeri",
-      "collection": "soba",
-      "slug": "stiker-za-sobu-01",
-      "name": "Stiker za sobu 01",
-      "src": "/stikeri/soba/stikeriSoba1.webp?v=f7b763fc",
-      "width": 600,
-      "height": 430,
-      "color": "#f8f8f8",
-      "recolorable": true
-    },
-    {
       "id": "zidni-stikeri/soba/stiker-za-sobu-02",
       "category": "zidni-stikeri",
       "collection": "soba",
@@ -1786,66 +1913,6 @@
       "recolorable": false
     },
     {
-      "id": "zidni-stikeri/soba/stiker-za-sobu-03",
-      "category": "zidni-stikeri",
-      "collection": "soba",
-      "slug": "stiker-za-sobu-03",
-      "name": "Stiker za sobu 03",
-      "src": "/stikeri/soba/stikeriSoba3.webp?v=c7eb779a",
-      "width": 600,
-      "height": 620,
-      "color": "#e8e8e8",
-      "recolorable": true
-    },
-    {
-      "id": "zidni-stikeri/soba/stiker-za-sobu-04",
-      "category": "zidni-stikeri",
-      "collection": "soba",
-      "slug": "stiker-za-sobu-04",
-      "name": "Stiker za sobu 04",
-      "src": "/stikeri/soba/stikeriSoba4.webp?v=9b7b5c5f",
-      "width": 600,
-      "height": 620,
-      "color": "#f8f8f8",
-      "recolorable": true
-    },
-    {
-      "id": "zidni-stikeri/soba/stiker-za-sobu-05",
-      "category": "zidni-stikeri",
-      "collection": "soba",
-      "slug": "stiker-za-sobu-05",
-      "name": "Stiker za sobu 05",
-      "src": "/stikeri/soba/stikeriSoba5.webp?v=ef3fac04",
-      "width": 600,
-      "height": 620,
-      "color": "#f8f8f8",
-      "recolorable": true
-    },
-    {
-      "id": "zidni-stikeri/soba/stiker-za-sobu-06",
-      "category": "zidni-stikeri",
-      "collection": "soba",
-      "slug": "stiker-za-sobu-06",
-      "name": "Stiker za sobu 06",
-      "src": "/stikeri/soba/stikeriSoba6.webp?v=178eef08",
-      "width": 379,
-      "height": 620,
-      "color": "#f8f8f8",
-      "recolorable": true
-    },
-    {
-      "id": "zidni-stikeri/soba/stiker-za-sobu-07",
-      "category": "zidni-stikeri",
-      "collection": "soba",
-      "slug": "stiker-za-sobu-07",
-      "name": "Stiker za sobu 07",
-      "src": "/stikeri/soba/stikeriSoba7.webp?v=fe249b70",
-      "width": 600,
-      "height": 375,
-      "color": "#f8f8f8",
-      "recolorable": true
-    },
-    {
       "id": "zidni-stikeri/soba/stiker-za-sobu-08",
       "category": "zidni-stikeri",
       "collection": "soba",
@@ -1856,54 +1923,6 @@
       "height": 410,
       "color": "#f8f8f8",
       "recolorable": false
-    },
-    {
-      "id": "zidni-stikeri/soba/stiker-za-sobu-09",
-      "category": "zidni-stikeri",
-      "collection": "soba",
-      "slug": "stiker-za-sobu-09",
-      "name": "Stiker za sobu 09",
-      "src": "/stikeri/soba/stikeriSoba9.webp?v=563c6845",
-      "width": 600,
-      "height": 620,
-      "color": "#f8f8e8",
-      "recolorable": true
-    },
-    {
-      "id": "zidni-stikeri/soba/stiker-za-sobu-10",
-      "category": "zidni-stikeri",
-      "collection": "soba",
-      "slug": "stiker-za-sobu-10",
-      "name": "Stiker za sobu 10",
-      "src": "/stikeri/soba/stikeriSoba10.webp?v=265e2309",
-      "width": 600,
-      "height": 320,
-      "color": "#f8f8f8",
-      "recolorable": true
-    },
-    {
-      "id": "zidni-stikeri/soba/stiker-za-sobu-11",
-      "category": "zidni-stikeri",
-      "collection": "soba",
-      "slug": "stiker-za-sobu-11",
-      "name": "Stiker za sobu 11",
-      "src": "/stikeri/soba/stikeriSoba11.webp?v=50c18c9d",
-      "width": 600,
-      "height": 620,
-      "color": "#f8f8f8",
-      "recolorable": true
-    },
-    {
-      "id": "zidni-stikeri/soba/stiker-za-sobu-12",
-      "category": "zidni-stikeri",
-      "collection": "soba",
-      "slug": "stiker-za-sobu-12",
-      "name": "Stiker za sobu 12",
-      "src": "/stikeri/soba/stikeriSoba12.webp?v=f6edab2f",
-      "width": 600,
-      "height": 620,
-      "color": "#f8f8f8",
-      "recolorable": true
     },
     {
       "id": "zidni-stikeri/soba/stiker-za-sobu-13",
@@ -1940,18 +1959,6 @@
       "height": 471,
       "color": "#181848",
       "recolorable": false
-    },
-    {
-      "id": "zidni-stikeri/soba/stiker-za-sobu-16",
-      "category": "zidni-stikeri",
-      "collection": "soba",
-      "slug": "stiker-za-sobu-16",
-      "name": "Stiker za sobu 16",
-      "src": "/stikeri/soba/stikeriSoba16.webp?v=2f780c08",
-      "width": 600,
-      "height": 620,
-      "color": "#f8f8f8",
-      "recolorable": true
     }
   ]
 }
