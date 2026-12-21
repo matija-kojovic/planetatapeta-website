@@ -8,20 +8,24 @@ import JsonLd from "@/components/shop/JsonLd";
 import PageHeader from "@/components/shop/PageHeader";
 import { ProductIntro, ProductSpec, SPEC } from "@/components/shop/ProductParts";
 import RateTable from "@/components/shop/RateTable";
-import { CATEGORIES, CATEGORY_COVERS, getCategory, getCollection, getDesign, getDesigns } from "@/lib/catalog";
+import { CATEGORIES, categoryCover, getCategory, getCollection, getDesign, getDesigns } from "@/lib/catalog";
 import { getContent } from "@/lib/db";
-import { syncPricing } from "@/lib/prices";
 import { priceTeaser } from "@/lib/pricing";
 import { absoluteUrl } from "@/lib/site";
+import { syncStore } from "@/lib/store";
 
 // Unknown slugs get notFound() below. Not `dynamicParams = false`: with it, the
 // on-demand revalidation after an admin edit fails (NoFallbackError) and turns
 // every prerendered page of this route into a 404 until the next deploy.
-export const generateStaticParams = () => CATEGORIES.map((c) => ({ category: c.slug }));
+export async function generateStaticParams() {
+  await syncStore();
+  return CATEGORIES.map((c) => ({ category: c.slug }));
+}
 
 const ogImage = (design) => (design ? { url: design.src, width: design.width, height: design.height } : { url: "/opengraph-image.jpg" });
 
 export async function generateMetadata({ params }) {
+  await syncStore();
   const category = getCategory((await params).category);
   if (!category) return {};
   return {
@@ -29,7 +33,7 @@ export async function generateMetadata({ params }) {
     description: `${category.summary} ${category.intro}`.slice(0, 160),
     alternates: { canonical: `/${category.slug}` },
     // A page-level openGraph replaces the root one, so the image is set here too.
-    openGraph: { title: `${category.label} | PLANETATAPETA`, url: `/${category.slug}`, images: [ogImage(getDesign(CATEGORY_COVERS[category.slug]))] },
+    openGraph: { title: `${category.label} | PLANETATAPETA`, url: `/${category.slug}`, images: [ogImage(categoryCover(category.slug))] },
   };
 }
 
@@ -63,7 +67,7 @@ function ProductSection({ category, email }) {
 }
 
 export default async function CategoryPage({ params }) {
-  syncPricing();
+  await syncStore();
   const category = getCategory((await params).category);
   if (!category) notFound();
   const { contact } = getContent();

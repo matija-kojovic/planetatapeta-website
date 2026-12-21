@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
+import { isSingleColour } from "../lib/images.js";
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, "data", "designs.json");
@@ -43,21 +44,6 @@ const RECOLORABLE_OVERRIDES = {
   "zidni-stikeri/soba/stiker-za-sobu-10": true,
 };
 
-async function isSingleColour(file) {
-  const size = 64;
-  const { data } = await sharp(file).flatten({ background: "#ffffff" }).resize(size, size, { fit: "fill" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-  let coloured = 0, dark = 0, border = 0, borderSum = 0;
-  for (let i = 0; i < size * size; i++) {
-    const [r, g, b] = [data[i * 3], data[i * 3 + 1], data[i * 3 + 2]];
-    const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    if (Math.max(r, g, b) - Math.min(r, g, b) > 40) coloured++;
-    if (lum < 110) dark++;
-    const x = i % size, y = Math.floor(i / size);
-    if (x === 0 || y === 0 || x === size - 1 || y === size - 1) { border++; borderSum += lum; }
-  }
-  const total = size * size;
-  return coloured / total < 0.02 && dark / total > 0.02 && borderSum / border > 200;
-}
 
 const designs = [];
 for (const source of SOURCES) {

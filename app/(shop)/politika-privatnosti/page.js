@@ -1,5 +1,6 @@
 import LegalPlaceholder from "@/components/shop/LegalPlaceholder";
 import { getContent } from "@/lib/db";
+import { syncStore } from "@/lib/store";
 
 export const metadata = {
   title: "Politika privatnosti",
@@ -18,6 +19,7 @@ const SECTIONS = [
   "Pravo na pritužbu Povereniku",
 ];
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  await syncStore();
   return <LegalPlaceholder title="Politika privatnosti" href="/politika-privatnosti" sections={SECTIONS} contact={getContent().contact} />;
 }

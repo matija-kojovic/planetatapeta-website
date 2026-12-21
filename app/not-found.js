@@ -1,10 +1,12 @@
 import Link from "next/link";
 import SiteChrome from "@/components/shop/SiteChrome";
 import { CATEGORIES } from "@/lib/catalog";
+import { syncStore } from "@/lib/store";
 
 export const metadata = { title: "Stranica nije pronađena", robots: { index: false } };
 
-export default function NotFound() {
+export default async function NotFound() {
+  await syncStore();
   return (
     <SiteChrome>
       <div className="page grid gap-10 pb-8 pt-14 lg:grid-cols-12 lg:pt-24">

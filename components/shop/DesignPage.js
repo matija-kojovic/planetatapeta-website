@@ -2,7 +2,6 @@ import Link from "next/link";
 import StickerConfigurator from "@/components/configurators/StickerConfigurator";
 import WallConfigurator from "@/components/configurators/WallConfigurator";
 import { collectionHref, designHref, getCategory, getCollection, getDesigns } from "@/lib/catalog";
-import { syncPricing } from "@/lib/prices";
 import { ProductIntro, ProductSpec, SPEC } from "./ProductParts";
 import SectionHead from "./SectionHead";
 import { PRICING, priceTeaser, stickerSizePrice } from "@/lib/pricing";
@@ -45,7 +44,6 @@ function offerFor(category) {
 }
 
 export default function DesignPage({ design }) {
-  syncPricing();
   const category = getCategory(design.category);
   const collection = getCollection(design.category, design.collection);
   const href = designHref(design);

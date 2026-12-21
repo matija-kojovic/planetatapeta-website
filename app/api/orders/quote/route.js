@@ -1,4 +1,5 @@
 import { buildOrderItems } from "@/lib/orders";
+import { syncStore } from "@/lib/store";
 import { clientIp, rateLimit, readJsonBody, tooManyRequests } from "@/lib/security";
 
 // POST /api/orders/quote — prices the cart on the server without placing an order,
@@ -8,6 +9,7 @@ export async function POST(request) {
   const body = await readJsonBody(request, 100_000);
   if (!body) return Response.json({ error: "Neispravan zahtev." }, { status: 400 });
 
+  await syncStore();
   const { ok, items, total, errors } = buildOrderItems(body.items);
   return Response.json(
     {

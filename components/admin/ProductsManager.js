@@ -78,8 +78,8 @@ export default function ProductsManager({ initialProducts, categories }) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setUpload({ status: "error", message: "Slika je veća od 5 MB. Smanjite je pa pokušajte ponovo." });
+    if (file.size > 4 * 1024 * 1024) {
+      setUpload({ status: "error", message: "Slika je veća od 4 MB. Smanjite je pa pokušajte ponovo." });
       return;
     }
     setUpload({ status: "uploading" });
@@ -229,7 +229,7 @@ export default function ProductsManager({ initialProducts, categories }) {
               </div>
             </div>
             <p id="image-hint" className="hint">
-              JPG, PNG ili WebP, najviše 5 MB. Najbolje izgleda kvadratna slika.
+              JPG, PNG ili WebP, najviše 4 MB. Najbolje izgleda kvadratna slika.
             </p>
             {upload.status === "error" || errorFor("image") ? (
               <p className="error-text" role="alert">

@@ -5,6 +5,7 @@ import PageHeader from "@/components/shop/PageHeader";
 import { designHref, findDesignBySrc, getCategory, legacyProductHref } from "@/lib/catalog";
 import { getProduct } from "@/lib/db";
 import { formatRSD } from "@/lib/format";
+import { syncStore } from "@/lib/store";
 
 // /product/{id} serves fixed-price products from the admin, and permanently
 // redirects the original site's product URLs to their new pages:
@@ -14,6 +15,7 @@ import { formatRSD } from "@/lib/format";
 const LEGACY_CONFIGURATORS = { tapeta: "/tapete", stiker: "/zidni-stikeri", "slika-na-platnu": "/" };
 
 export async function generateMetadata({ params }) {
+  await syncStore();
   const product = getProduct((await params).productId);
   if (!product) return { robots: { index: false } };
   return {
@@ -24,6 +26,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function ProductPage({ params, searchParams }) {
+  await syncStore();
   const { productId } = await params;
 
   if (LEGACY_CONFIGURATORS[productId]) {

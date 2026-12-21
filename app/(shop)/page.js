@@ -6,13 +6,13 @@ import SectionHead from "@/components/shop/SectionHead";
 import { ArrowIcon } from "@/components/icons";
 import JsonLd from "@/components/shop/JsonLd";
 import { StickerSheetGlyph } from "@/components/shop/ProductGlyph";
-import { CATEGORIES, CATEGORY_COVERS, HERO_DESIGN_ID, featuredDesigns, getCollection, getDesign } from "@/lib/catalog";
+import { CATEGORIES, categoryCover, featuredDesigns, getCollection, heroDesign as getHeroDesign } from "@/lib/catalog";
 import { getContent } from "@/lib/db";
 import { FAQ } from "@/lib/faq";
 import { formatRSD } from "@/lib/format";
-import { syncPricing } from "@/lib/prices";
 import { calculatePrice, priceTeaser } from "@/lib/pricing";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
+import { syncStore } from "@/lib/store";
 
 export const metadata = { alternates: { canonical: "/" } };
 
@@ -24,17 +24,17 @@ const STEPS = [
 ];
 
 function CategoryThumb({ slug }) {
-  const design = CATEGORY_COVERS[slug] && getDesign(CATEGORY_COVERS[slug]);
+  const design = categoryCover(slug);
   if (design) {
     return <Image src={design.src} alt="" width={design.width} height={design.height} sizes="132px" className="h-full w-full object-cover" />;
   }
   return <StickerSheetGlyph className="h-full w-full p-1" />;
 }
 
-export default function HomePage() {
-  syncPricing();
+export default async function HomePage() {
+  await syncStore();
   const { hero, contact } = getContent();
-  const heroDesign = getDesign(HERO_DESIGN_ID);
+  const heroDesign = getHeroDesign();
   // The wall is drawn in the design's own proportions, so nothing is cropped.
   const wallWidth = 300;
   const wallHeight = Math.round((wallWidth * heroDesign.height) / heroDesign.width / 10) * 10;

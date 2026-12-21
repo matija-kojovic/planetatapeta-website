@@ -65,3 +65,6 @@ next-env.d.ts
 /Za sajt.xlsx
 /slike/
 /data/uploads/
+
+# Database schema (no data) is part of the code.
+!supabase/migrations/*.sql

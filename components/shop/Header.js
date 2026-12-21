@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { CATEGORIES, allDesigns, designHref, getCollections } from "@/lib/catalog";
-import { syncPricing } from "@/lib/prices";
 import { priceTeaser } from "@/lib/pricing";
 import { phoneDigits } from "@/lib/site";
 import { CartLink, DesktopNav, MobileMenu, SearchDialog } from "./HeaderClient";
@@ -17,7 +16,6 @@ function searchIndex() {
 }
 
 export default function Header({ announcement, contact }) {
-  syncPricing();
   const nav = [
     { href: "/", label: "Početna", navLabel: "Početna" },
     ...CATEGORIES.map(({ slug, label, navLabel }) => ({ href: `/${slug}`, label, navLabel, teaser: priceTeaser(slug) })),

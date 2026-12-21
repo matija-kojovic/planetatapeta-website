@@ -1,11 +1,14 @@
 const isDev = process.env.NODE_ENV !== "production";
 
+// Designs uploaded in the admin are served from Supabase Storage.
+const supabaseOrigin = process.env.SUPABASE_URL ? new URL(process.env.SUPABASE_URL).origin : "";
+
 // Next.js needs inline scripts for hydration; 'unsafe-eval' and websockets only in development.
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${supabaseOrigin ? ` ${supabaseOrigin}` : ""}`,
   "font-src 'self'",
   `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
   "frame-ancestors 'none'",
@@ -38,6 +41,11 @@ const nextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
     // Any local image, with or without the ?v= content version the catalog adds to design images.
     localPatterns: [{ pathname: "/**" }],
+    remotePatterns: [
+      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/images/**" },
+      // Local Supabase (supabase start) during development.
+      ...(isDev ? [{ protocol: "http", hostname: "localhost", port: "54321", pathname: "/storage/v1/object/public/images/**" }] : []),
+    ],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

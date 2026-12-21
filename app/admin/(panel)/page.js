@@ -2,11 +2,13 @@ import Link from "next/link";
 import { allDesigns } from "@/lib/catalog";
 import { getOrders, getProducts } from "@/lib/db";
 import { formatDateTime, formatRSD } from "@/lib/format";
+import { syncStore } from "@/lib/store";
 
 export const metadata = { title: "Pregled" };
 
-export default function AdminDashboard() {
-  const orders = getOrders();
+export default async function AdminDashboard() {
+  await syncStore({ fresh: true });
+  const orders = await getOrders();
   const open = orders.filter((o) => o.status === "U obradi");
   const revenue = orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
   const stats = [

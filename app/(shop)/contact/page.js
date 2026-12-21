@@ -2,6 +2,7 @@ import ContactForm from "@/components/shop/ContactForm";
 import PageHeader from "@/components/shop/PageHeader";
 import { getContent } from "@/lib/db";
 import { instagramHandle, phoneDigits } from "@/lib/site";
+import { syncStore } from "@/lib/store";
 
 export const metadata = {
   title: "Kontakt",
@@ -9,7 +10,8 @@ export const metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  await syncStore();
   const { contact } = getContent();
   const digits = phoneDigits(contact.phone);
   const rows = [

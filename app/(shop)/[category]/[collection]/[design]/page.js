@@ -1,21 +1,31 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import DesignPage, { designMetadata } from "@/components/shop/DesignPage";
-import { allDesigns, findDesign } from "@/lib/catalog";
+import { allDesigns, designHref, findDesign, getDesign } from "@/lib/catalog";
+import { syncStore } from "@/lib/store";
 
 // Unknown slugs get notFound() below; see app/(shop)/[category]/page.js for why dynamicParams stays on.
 
-export const generateStaticParams = () =>
-  allDesigns().map((d) => ({ category: d.category, collection: d.collection, design: d.slug }));
+export async function generateStaticParams() {
+  await syncStore();
+  return allDesigns().map((d) => ({ category: d.category, collection: d.collection, design: d.slug }));
+}
 
 export async function generateMetadata({ params }) {
+  await syncStore();
   const { category, collection, design } = await params;
   const found = findDesign(category, collection, design);
   return found ? designMetadata(found) : {};
 }
 
 export default async function Page({ params }) {
+  await syncStore();
   const { category, collection, design } = await params;
   const found = findDesign(category, collection, design);
-  if (!found) notFound();
+  if (!found) {
+    // A design's id is its first address, so after a rename or a move that address still leads to it.
+    const moved = getDesign(`${category}/${collection}/${design}`);
+    if (moved) permanentRedirect(designHref(moved));
+    notFound();
+  }
   return <DesignPage design={found} />;
 }

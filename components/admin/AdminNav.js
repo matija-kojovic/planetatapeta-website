@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 const ITEMS = [
   { href: "/admin", label: "Pregled" },
   { href: "/admin/orders", label: "Porudžbine" },
+  { href: "/admin/designs", label: "Dizajni" },
   { href: "/admin/products", label: "Proizvodi i cene" },
   { href: "/admin/content", label: "Sadržaj sajta" },
 ];

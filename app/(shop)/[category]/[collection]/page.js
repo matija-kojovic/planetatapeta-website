@@ -4,14 +4,15 @@ import CollectionChips from "@/components/shop/CollectionChips";
 import PageHeader from "@/components/shop/PageHeader";
 import RateTable from "@/components/shop/RateTable";
 import { collectionCover, collectionHref, getCategory, getCollection, getCollections, getDesigns } from "@/lib/catalog";
-import { syncPricing } from "@/lib/prices";
 import { priceTeaser } from "@/lib/pricing";
+import { syncStore } from "@/lib/store";
 
 // Serves collection pages (/tapete/cvetne).
 
 // Unknown slugs get notFound() below; see app/(shop)/[category]/page.js for why dynamicParams stays on.
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  await syncStore();
   return ["tapete", "zidni-stikeri"].flatMap((category) => getCollections(category).map((c) => ({ category, collection: c.slug })));
 }
 
@@ -21,6 +22,7 @@ function resolve({ category, collection }) {
 }
 
 export async function generateMetadata({ params }) {
+  await syncStore();
   const match = resolve(await params);
   if (!match) return {};
   const { category, collection } = match;
@@ -39,7 +41,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function CollectionPage({ params }) {
-  syncPricing();
+  await syncStore();
   const match = resolve(await params);
   if (!match) notFound();
 

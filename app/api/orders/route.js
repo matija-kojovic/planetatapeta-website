@@ -1,15 +1,16 @@
 import { requireAdmin } from "@/lib/auth";
 import { ORDER_STATUSES, createOrder, getOrders, updateOrderStatus, StorageUnavailableError } from "@/lib/db";
-import { sendOrderEmail } from "@/lib/mail";
+import { sendOrderConfirmation, sendOrderEmail } from "@/lib/mail";
 import { buildOrderItems } from "@/lib/orders";
 import { clientIp, rateLimit, readJsonBody, tooManyRequests } from "@/lib/security";
+import { syncStore } from "@/lib/store";
 import { validateCustomer } from "@/lib/validation";
 
 // GET /api/orders — admin only. Customer data is never public.
 export async function GET(request) {
   const denied = await requireAdmin(request);
   if (denied) return denied;
-  return Response.json(getOrders(), { headers: { "Cache-Control": "no-store" } });
+  return Response.json(await getOrders(), { headers: { "Cache-Control": "no-store" } });
 }
 
 // POST /api/orders — places an order. Prices are recalculated here; client totals are ignored.
@@ -20,6 +21,8 @@ export async function POST(request) {
   if (!body) return Response.json({ error: "Neispravan zahtev." }, { status: 400 });
   if (body.website) return Response.json({ error: "Neispravan zahtev." }, { status: 400 }); // honeypot
 
+  // Fresh data: an order must be priced with the current prices and designs, never a cached copy.
+  await syncStore({ fresh: true });
   const customer = validateCustomer(body.customer);
   const cart = buildOrderItems(body.items);
   if (!customer.ok || !cart.ok) {
@@ -30,7 +33,7 @@ export async function POST(request) {
   }
 
   try {
-    const { order, persisted } = createOrder({ customer: customer.values, items: cart.items, total: cart.total });
+    const { order, persisted } = await createOrder({ customer: customer.values, items: cart.items, total: cart.total });
     const emailed = await sendOrderEmail(order);
     if (!persisted && !emailed) {
       console.error(`Order ${order.id} could not be stored or e-mailed.`);
@@ -39,6 +42,8 @@ export async function POST(request) {
         { status: 503 }
       );
     }
+    // The customer's confirmation is a courtesy: the order stands even if it is not delivered.
+    await sendOrderConfirmation(order);
     return Response.json({ order: { id: order.id, total: order.total, createdAt: order.createdAt } }, { status: 201 });
   } catch (error) {
     console.error("Order processing error:", error);
@@ -55,7 +60,7 @@ export async function PATCH(request) {
     return Response.json({ error: "Neispravan status." }, { status: 400 });
   }
   try {
-    const order = updateOrderStatus(body.id, body.status);
+    const order = await updateOrderStatus(body.id, body.status);
     if (!order) return Response.json({ error: "Porudžbina nije pronađena." }, { status: 404 });
     return Response.json({ order: { id: order.id, status: order.status } });
   } catch (error) {

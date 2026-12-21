@@ -1,9 +1,11 @@
 import ContentForm from "@/components/admin/ContentForm";
 import { getContent } from "@/lib/db";
+import { syncStore } from "@/lib/store";
 
 export const metadata = { title: "Sadržaj sajta" };
 
-export default function AdminContentPage() {
+export default async function AdminContentPage() {
+  await syncStore({ fresh: true });
   return (
     <div className="max-w-3xl">
       <h1 className="t-section">Sadržaj sajta</h1>

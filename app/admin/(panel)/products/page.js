@@ -3,13 +3,13 @@ import PriceList from "@/components/admin/PriceList";
 import ProductsManager from "@/components/admin/ProductsManager";
 import { CATEGORIES } from "@/lib/catalog";
 import { getProducts } from "@/lib/db";
-import { syncPricing } from "@/lib/prices";
 import { PRICE_FIELDS, currentPrice, defaultPrice } from "@/lib/pricing";
+import { syncStore } from "@/lib/store";
 
 export const metadata = { title: "Proizvodi i cene" };
 
-export default function AdminProductsPage() {
-  syncPricing();
+export default async function AdminProductsPage() {
+  await syncStore({ fresh: true });
   const categories = CATEGORIES.map(({ slug, label }) => ({ slug, label }));
   const fields = PRICE_FIELDS.map(({ key, group, label, unit, decimals, ...f }) => ({
     key,

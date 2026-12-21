@@ -1,8 +1,10 @@
 import { CATEGORIES, allDesigns, collectionHref, designHref, getCollections } from "@/lib/catalog";
 import { getProducts } from "@/lib/db";
 import { absoluteUrl } from "@/lib/site";
+import { syncStore } from "@/lib/store";
 
-export default function sitemap() {
+export default async function sitemap() {
+  await syncStore();
   const entry = (path, priority) => ({ url: absoluteUrl(path), changeFrequency: "monthly", priority });
   return [
     entry("/", 1),

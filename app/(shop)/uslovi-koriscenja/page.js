@@ -1,5 +1,6 @@
 import LegalPlaceholder from "@/components/shop/LegalPlaceholder";
 import { getContent } from "@/lib/db";
+import { syncStore } from "@/lib/store";
 
 export const metadata = {
   title: "Uslovi korišćenja",
@@ -18,6 +19,7 @@ const SECTIONS = [
   "Rešavanje sporova",
 ];
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  await syncStore();
   return <LegalPlaceholder title="Uslovi korišćenja" href="/uslovi-koriscenja" sections={SECTIONS} contact={getContent().contact} />;
 }

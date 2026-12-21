@@ -12,7 +12,7 @@ Customer-facing copy is in Serbian (Latin script). Code and documentation are in
 | Styling | Tailwind CSS v4 + design tokens and component classes in `app/globals.css` |
 | Fonts | EB Garamond (display) and Schibsted Grotesk (UI), self-hosted with `next/font` |
 | E-mail | `nodemailer` over Gmail SMTP |
-| Storage | JSON files in `data/database/` (see [Deployment limitations](#deployment-limitations)) |
+| Storage | Supabase: Postgres for the catalogue, prices, texts, products and orders; Storage for uploaded images. Without Supabase, JSON files in `data/` (see [Data](#data)) |
 | Tests | Node's built-in test runner (`node --test`) |
 
 Requires Node.js 20.9 or newer.
@@ -36,6 +36,10 @@ The shop works without any environment variables. The admin stays locked until `
 | `EMAIL_USER`, `EMAIL_PASS` | for e-mail | Gmail address and [app password](https://support.google.com/accounts/answer/185833) for order and contact e-mails. |
 | `ORDER_NOTIFY_EMAIL` | no | Inbox for order and contact notifications. Defaults to `planetatapeta20@gmail.com`. |
 | `NEXT_PUBLIC_SITE_URL` | in production | Public origin for canonical URLs, `sitemap.xml`, `robots.txt` and JSON-LD. Defaults to `http://localhost:3000`. |
+| `SUPABASE_URL` | in production | `https://krpzvqwwujuwxilnland.supabase.co`. Without it the site uses the JSON files in `data/`. |
+| `SUPABASE_PUBLISHABLE_KEY` | in production | Publishable key (`sb_publishable_…`); reads the public catalogue, prices and texts. |
+| `SUPABASE_SECRET_KEY` | in production | Secret key (`sb_secret_…`); admin edits, orders and uploads. Server only. |
+| `CRON_SECRET` | in production | Random string for `/api/cron/keepalive` (Vercel Cron, daily), which keeps the free Supabase project from pausing. |
 
 `.env*` files are git-ignored, except `.env.example`, which must never contain real values.
 
@@ -66,14 +70,19 @@ components/
   admin/               Admin navigation, tables and forms
 lib/
   pricing.js           The only source of prices and option rules, shared by browser and server
-  catalog.js           Categories, collections and designs (reads data/designs.json)
+  catalog.js           Categories (in code), collections and designs (from the store)
+  store.js             Loads the data snapshot from Supabase or data/ (cached, tag "store") and revalidates after admin edits
+  supabase.js          Supabase clients (publishable key for reads, secret key for writes)
+  designs-admin.js     Admin writes for collections and designs, image upload to Storage
+  images.js            Image checks and conversion (sharp), single-colour sticker detection
   orders.js            Builds and prices order items on the server
-  db.js                JSON file storage with atomic writes
+  db.js                Texts, prices, products and orders: Supabase, or JSON files with atomic writes
   auth.js              Admin password check and signed session cookie
   validation.js        Customer, contact, content and product validation
   security.js, mail.js, format.js, site.js, faq.js, uploads.js
+supabase/migrations/   Database schema, row level security and the Storage bucket
 data/
-  designs.json         Generated design catalog (do not edit by hand)
+  designs.json         Generated design catalog (do not edit by hand); fallback when Supabase is not configured or unreachable
   database/            content.json, products.json; orders.json is created on the first order and git-ignored
 proxy.js               Sends signed-out /admin requests to the login page
 next.config.mjs        Security headers, CSP, redirects from the old URLs
@@ -83,7 +92,7 @@ next.config.mjs        Security headers, CSP, redirects from the old URLs
 
 `lib/pricing.js` defines the products, options, size limits and **default** prices. The configurators use it to show prices, and the order API uses it to recalculate every line on the server; prices sent by the browser are ignored.
 
-Prices can be changed in the admin under **Proizvodi i cene** (every amount listed in `PRICE_FIELDS`). Only amounts that differ from the defaults are stored, in `data/database/prices.json`. The server applies them before rendering or pricing an order (`lib/prices.js`), and `<PricingSync>` in the root layout applies the same amounts in the browser, so the configurators, cart and server always agree. Saving revalidates the static pages. Orders already received keep the prices they were placed with. Products, options and size limits are not editable; change those in `lib/pricing.js` and run `npm test`.
+Prices can be changed in the admin under **Proizvodi i cene** (every amount listed in `PRICE_FIELDS`). Only amounts that differ from the defaults are stored (Supabase `settings`, key `prices`; without Supabase `data/database/prices.json`). The server applies them before rendering or pricing an order (`syncStore()` in `lib/store.js`), and `<PricingSync>` in the root layout applies the same amounts in the browser, so the configurators, cart and server always agree. Saving revalidates the static pages. Orders already received keep the prices they were placed with. Products, options and size limits are not editable; change those in `lib/pricing.js` and run `npm test`.
 
 Some limits did not exist on the original site and are marked `ASSUMPTION` in `lib/pricing.js` (size limits, the custom sticker quantity range, and the provisional sticker printing rate of 0,35 RSD/cm²). They need confirmation from the business.
 
@@ -112,17 +121,23 @@ Admin edits locally change `data/database/content.json` and `data/database/produ
 
 ## Deployment
 
-The site is hosted on Vercel. `vercel.json` pins functions to the `fra1` (Frankfurt) region. Set the environment variables above in the Vercel project settings before deploying.
+The site is hosted on Vercel. `vercel.json` pins functions to the `dub1` (Dublin) region, next to the Supabase project (`eu-west-1`, Ireland), and runs `/api/cron/keepalive` once a day. Set the environment variables above in the Vercel project settings before deploying.
+
+## Data
+
+With `SUPABASE_URL` set, the catalogue (collections and designs), texts, prices, fixed-price products and orders live in Supabase (schema in `supabase/migrations/`). Pages call `syncStore()` (`lib/store.js`), which loads one cached snapshot; every admin edit expires it and revalidates the pages, so changes show on the next visit. Orders are priced from fresh data.
+
+- **Security**: the public tables (`settings`, `collections`, `designs`, `products`) can be read with the publishable key; `orders` has no public access at all. Every write goes through the Next.js server with the secret key, after the admin session check.
+- **Designs** are managed in the admin under **Dizajni**: upload (shrunk in the browser, converted to WebP on the server, stored in the `images` bucket), rename, move to another collection, reorder, mark as featured on the homepage, mark stickers as "boja po izboru", delete. Collections can be added, renamed and deleted when empty. A design's id never changes, so orders and saved carts keep working after a move or rename. The designs that came with the repository keep their images in `public/`.
+- **Fallback**: if Supabase cannot be reached (for example a paused free project), the shop serves the JSON files in `data/` and the admin shows that edits are not possible.
+- **Without Supabase** (local development): everything is read from and written to `data/`, as before. `npm run catalog` rebuilds `data/designs.json` from the image folders; it does not touch Supabase.
 
 ### Deployment limitations
 
 These are known and need a decision before or soon after the next production deploy:
 
-- **Read-only storage on Vercel.** Vercel functions cannot write to the deployment's files, so on Vercel:
-  - orders are not saved to `orders.json`. An order is still accepted if the notification e-mail is sent, so `EMAIL_USER` and `EMAIL_PASS` must be set. If both saving and e-mail fail, the customer is asked to call or e-mail instead;
-  - the admin's order list, status changes, product edits, price edits, content edits and image uploads do not persist. The admin shows a notice when storage is read-only.
-
-  A persistent store is needed for these to work on Vercel (for example a hosted Postgres database or blob storage), or the site can run on a server with a writable disk. This needs the owner's decision; nothing has been set up.
+- **Supabase free plan**: the project pauses after a week without database activity; the daily cron prevents that. There are no automatic backups on the free plan, so export the orders from time to time (Supabase dashboard → Table Editor → orders → Export).
+- **Orders**: an order is accepted if it was saved **or** the notification e-mail was sent. If both fail, the customer is asked to call or e-mail instead. The customer gets a confirmation e-mail when e-mail is configured.
 - **Customer file upload** is not built, because it needs object storage. Customers send design files by e-mail with their order number.
 - **Rate limits** are kept in memory per server instance, so they are best-effort on serverless hosting.
 - **Legal pages** (privacy policy, terms of sale) show their structure only and are `noindex`. The texts must be written or approved by the business before launch.

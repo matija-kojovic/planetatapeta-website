@@ -2,7 +2,7 @@ import { Newsreader, Schibsted_Grotesk } from "next/font/google";
 import { getContent } from "@/lib/db";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import PricingSync from "@/components/PricingSync";
-import { syncPricing } from "@/lib/prices";
+import { syncStore } from "@/lib/store";
 import "./globals.css";
 
 const newsreader = Newsreader({
@@ -19,7 +19,8 @@ const grotesk = Schibsted_Grotesk({
   display: "swap",
 });
 
-export function generateMetadata() {
+export async function generateMetadata() {
+  await syncStore();
   const { seo } = getContent();
   return {
     metadataBase: new URL(SITE_URL),
@@ -37,8 +38,8 @@ export const viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }) {
-  const prices = syncPricing();
+export default async function RootLayout({ children }) {
+  const { prices } = await syncStore();
   return (
     <html lang="sr-Latn" className={`${newsreader.variable} ${grotesk.variable}`}>
       <body>
