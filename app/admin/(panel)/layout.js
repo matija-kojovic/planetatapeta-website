@@ -1,15 +1,13 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import AdminNav from "@/components/admin/AdminNav";
-import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
+import { getAdmin, nextCookieStore } from "@/lib/auth";
 import { isStorageWritable } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminPanelLayout({ children }) {
   // Second check behind proxy.js: never render admin data without a valid session.
-  const token = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!(await verifySessionToken(token))) redirect("/admin/login");
+  if (!(await getAdmin(await nextCookieStore()))) redirect("/admin/login");
 
   return (
     <div className="lg:grid lg:min-h-dvh lg:grid-cols-[15rem_minmax(0,1fr)]">

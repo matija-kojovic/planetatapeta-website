@@ -9,13 +9,14 @@ const safeNext = (value) => (typeof value === "string" && /^\/admin(\/|$|\?)/.te
 export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [state, setState] = useState({ status: "idle" });
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!password) {
-      setState({ status: "error", message: "Unesite lozinku." });
+    if (!email.trim() || !password) {
+      setState({ status: "error", message: "Unesite e-mail i lozinku." });
       return;
     }
     setState({ status: "sending" });
@@ -23,7 +24,7 @@ export default function LoginForm() {
       const response = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) {
@@ -40,6 +41,23 @@ export default function LoginForm() {
   return (
     <form className="mt-6 grid gap-4" onSubmit={handleSubmit} noValidate>
       <div className="field">
+        <label htmlFor="email" className="label">
+          E-mail
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="username"
+          className="input"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          aria-invalid={state.status === "error" ? true : undefined}
+          aria-describedby={state.status === "error" ? "login-error" : undefined}
+          autoFocus
+        />
+      </div>
+      <div className="field">
         <label htmlFor="password" className="label">
           Lozinka
         </label>
@@ -53,7 +71,6 @@ export default function LoginForm() {
           onChange={(event) => setPassword(event.target.value)}
           aria-invalid={state.status === "error" ? true : undefined}
           aria-describedby={state.status === "error" ? "login-error" : undefined}
-          autoFocus
         />
       </div>
       {state.status === "error" ? (

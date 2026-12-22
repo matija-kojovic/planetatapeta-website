@@ -21,7 +21,7 @@ export default function LoginPage() {
           <div className="notice notice-quiet mt-6 grid gap-2">
             <p className="font-semibold">Administracija nije podešena.</p>
             <p className="t-small">
-              Postavite promenljive okruženja <code>ADMIN_PASSWORD</code> (najmanje 12 znakova) i <code>ADMIN_SESSION_SECRET</code> (najmanje 32 znaka) i ponovo pokrenite server. Uputstvo je u README fajlu.
+              Postavite promenljive okruženja <code>SUPABASE_URL</code> i <code>SUPABASE_PUBLISHABLE_KEY</code> i ponovo pokrenite server. Uputstvo je u README fajlu.
             </p>
           </div>
         )}

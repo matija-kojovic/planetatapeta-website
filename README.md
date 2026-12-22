@@ -25,19 +25,17 @@ cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
 ```
 
-The shop works without any environment variables. The admin stays locked until `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` are set, and e-mails are skipped until `EMAIL_USER` and `EMAIL_PASS` are set.
+The shop works without any environment variables. The admin stays locked until `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` are set, and e-mails are skipped until `EMAIL_USER` and `EMAIL_PASS` are set.
 
 ## Environment variables
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `ADMIN_PASSWORD` | for the admin | Admin login password, at least 12 characters. |
-| `ADMIN_SESSION_SECRET` | for the admin | HMAC key for the session cookie, at least 32 characters. Changing it logs everyone out. |
 | `EMAIL_USER`, `EMAIL_PASS` | for e-mail | Gmail address and [app password](https://support.google.com/accounts/answer/185833) for order and contact e-mails. |
 | `ORDER_NOTIFY_EMAIL` | no | Inbox for order and contact notifications. Defaults to `planetatapeta20@gmail.com`. |
 | `NEXT_PUBLIC_SITE_URL` | in production | Public origin for canonical URLs, `sitemap.xml`, `robots.txt` and JSON-LD. Defaults to `http://localhost:3000`. |
 | `SUPABASE_URL` | in production | `https://krpzvqwwujuwxilnland.supabase.co`. Without it the site uses the JSON files in `data/`. |
-| `SUPABASE_PUBLISHABLE_KEY` | in production | Publishable key (`sb_publishable_…`); reads the public catalogue, prices and texts. |
+| `SUPABASE_PUBLISHABLE_KEY` | in production | Publishable key (`sb_publishable_…`); reads the public catalogue, prices and texts, and signs admins in. |
 | `SUPABASE_SECRET_KEY` | in production | Secret key (`sb_secret_…`); admin edits, orders and uploads. Server only. |
 | `CRON_SECRET` | in production | Random string for `/api/cron/keepalive` (Vercel Cron, daily), which keeps the free Supabase project from pausing. |
 
@@ -77,7 +75,7 @@ lib/
   images.js            Image checks and conversion (sharp), single-colour sticker detection
   orders.js            Builds and prices order items on the server
   db.js                Texts, prices, products and orders: Supabase, or JSON files with atomic writes
-  auth.js              Admin password check and signed session cookie
+  auth.js              Admin login with Supabase Auth: session cookies, admin role check, same-origin check
   validation.js        Customer, contact, content and product validation
   security.js, mail.js, format.js, site.js, faq.js, uploads.js
 supabase/migrations/   Database schema, row level security and the Storage bucket
@@ -98,14 +96,30 @@ Some limits did not exist on the original site and are marked `ASSUMPTION` in `l
 
 ### Admin
 
-`/admin` (login with `ADMIN_PASSWORD`):
+`/admin` (login with a Supabase Auth account that has the admin role, see below):
 
 - **Pregled**: order counts and the latest orders.
 - **Porudžbine**: search, filter, status changes, order details and CSV export.
 - **Proizvodi i cene**: add, edit and delete fixed-price products (shown on their category page and at `/product/{id}`), edit the prices of the made-to-measure products, and see the size and quantity limits (read-only).
 - **Sadržaj sajta**: homepage headline, announcement bar, contact details and SEO title and description.
 
-Security: the session cookie is HttpOnly, SameSite=Strict, Secure in production, signed with HMAC-SHA256 and expires after 8 hours. Login is rate-limited. Every admin page checks the session on the server, and every admin API handler checks the session and, for writes, that the request comes from the site's own origin. Uploads accept only JPG, PNG and WebP up to 5 MB, detected from the file contents.
+#### Admin accounts
+
+Accounts live in Supabase Auth; an account without the admin role cannot sign in here.
+
+1. Supabase dashboard → Authentication → Sign In / Providers: turn off **Allow new users to sign up**.
+2. Authentication → Users → **Add user** → **Create new user**, with **Auto Confirm User** on.
+3. SQL Editor: give that account the role (takes effect immediately):
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role": "admin"}'::jsonb
+where email = 'ime@primer.rs';
+```
+
+To take access away, delete the user, or remove the role with `raw_app_meta_data - 'role'`.
+
+Security: the session cookies are HttpOnly, SameSite=Strict and Secure in production, and expire 8 hours after the last sign-in or token refresh. Every check asks Supabase for the user, so a removed role or account loses access at once. Login is rate-limited. Every admin page checks the session on the server, and every admin API handler checks the session and, for writes, that the request comes from the site's own origin. Uploads accept only JPG, PNG and WebP up to 5 MB, detected from the file contents.
 
 ## Testing
 
@@ -115,7 +129,7 @@ npm run lint
 npm run build
 ```
 
-To try the admin and order flow locally, set `ADMIN_PASSWORD` and `ADMIN_SESSION_SECRET` in `.env.local` with test values. Orders placed locally are written to `data/database/orders.json` (git-ignored). Do not place test orders on the production site.
+To try the admin locally, set `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in `.env.local` and sign in with an admin account. With `SUPABASE_SECRET_KEY` set, local edits and orders go to the **real** database. Without it, orders placed locally are written to `data/database/orders.json` (git-ignored). Do not place test orders on the production site.
 
 Admin edits locally change `data/database/content.json` and `data/database/products.json`, which are committed. Revert them with `git checkout -- data/database` if they were only a test.
 

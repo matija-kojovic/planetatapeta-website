@@ -78,8 +78,7 @@ npm run catalog      # regenerate data/designs.json after adding/removing design
 
 | Variable | Purpose |
 |---|---|
-| `ADMIN_PASSWORD` | Admin login password, **≥ 12 chars**. Without it the admin stays locked (fail closed). |
-| `ADMIN_SESSION_SECRET` | HMAC key for the admin session cookie, **≥ 32 chars**. Rotating it logs everyone out. |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Admin login (Supabase Auth, `app_metadata.role = "admin"`; see README). Without them the admin stays locked (fail closed). |
 | `EMAIL_USER`, `EMAIL_PASS` | Gmail account + app password for order and contact e-mails. Without them, e-mails are skipped. |
 | `ORDER_NOTIFY_EMAIL` | Inbox for order/contact mail. Default `planetatapeta20@gmail.com` (the original hardcoded recipient). |
 | `NEXT_PUBLIC_SITE_URL` | Public origin for canonical URLs, sitemap and JSON-LD (e.g. the production domain). Defaults to `http://localhost:3000`. |
@@ -134,7 +133,7 @@ lib/
   catalog.js     Categories, collections, design lookup, featured list, legacy URL maps
   orders.js      Server-side order item building/validation (server-only)
   db.js          JSON-file storage, atomic writes, StorageUnavailableError, isStorageWritable (server-only)
-  auth.js        Admin password check, signed session tokens, requireAdmin, same-origin check
+  auth.js        Supabase Auth session, admin role check, requireAdmin, same-origin check
   security.js    escapeHtml, rate limiter, size-capped JSON body reader, client IP
   validation.js  Customer, contact and content validation (shared)
   mail.js        nodemailer wrapper with escaped HTML templates (server-only)
@@ -385,7 +384,7 @@ The original code had no rule for these, so conservative values were chosen. The
 
 ### Blockers and business decisions (document; do not invent)
 - **Persistent storage on Vercel**: orders, admin edits and uploads cannot be saved on Vercel's read-only filesystem. Options: Vercel Postgres/Neon, Supabase, Vercel Blob/KV, or hosting on a VPS. Until then, production orders rely on e-mail delivery (`EMAIL_USER`/`EMAIL_PASS` must be set).
-- **Credentials to set** in Vercel: `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, `EMAIL_USER`, `EMAIL_PASS`, `NEXT_PUBLIC_SITE_URL`.
+- **Credentials to set** in Vercel: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `EMAIL_USER`, `EMAIL_PASS`, `NEXT_PUBLIC_SITE_URL`.
 - **Urgent for production**: the live site still exposes customer data via `GET /api/orders`, and the original repo contains `orders.json`. Remediation needs a deploy (owner's decision) and cleaning that data out of the original repository's history (owner and original developer).
 - **Image licensing**: all ~197 design images are watermarked Shutterstock *previews* (watermark plus an ID strip). Licensed files or the business's own photos are needed. The duplicate source folder `Slike shutterstock/` stays in the original project only.
 - **Trademark / personality rights**: `zidni-stikeri` designs include the Real Madrid crest, a Messi/FC Barcelona shirt, a Cristiano Ronaldo portrait and Lamborghini cars (`stikeri/decije/stikerDeca10`–`stikerDeca15`). Only the first 8 images of each sticker set were reviewed; check the rest too. These need a legal decision (remove, or license separately).
