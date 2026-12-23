@@ -49,7 +49,7 @@ Goal of this project: take ownership of the site from the original developer and
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js **16.1.6**, App Router, Turbopack (build) |
+| Framework | Next.js **16.5.2**, App Router, Turbopack (build) |
 | UI | React 19.2.3 |
 | Styling | Tailwind CSS v4 (`@tailwindcss/postcss`) + design tokens and component classes in `app/globals.css` |
 | Fonts | `next/font/google`: **EB Garamond** (display) + **Schibsted Grotesk** (UI/body), both with `latin-ext` for Serbian diacritics |
