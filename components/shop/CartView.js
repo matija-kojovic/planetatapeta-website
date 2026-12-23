@@ -3,11 +3,14 @@
 import Link from "next/link";
 import { TrashIcon } from "@/components/icons";
 import { useState } from "react";
-import { FIXED_PRODUCT, linePrice, useCart } from "@/components/CartProvider";
+import { FIXED_PRODUCT, linePricing, useCart } from "@/components/CartProvider";
 import { QuantityStepper } from "@/components/configurators/fields";
 import { formatRSD } from "@/lib/format";
 import { describeOptions, optionsLine, validateOptions } from "@/lib/pricing";
+import { includedInstallation } from "@/lib/order-summary";
 import CartThumb from "./CartThumb";
+import PriceSummary from "./PriceSummary";
+import StickerInstallation, { focusPlace } from "./StickerInstallation";
 
 const CATEGORY_LABELS = {
   tapete: "Tapete",
@@ -52,17 +55,27 @@ export function CartSkeleton() {
 }
 
 export default function CartView() {
-  const { items, ready, total, setQuantity, removeItem, restoreItem } = useCart();
+  const { items, ready, summary: prices, hasStickers, stickerInstallation, setStickerInstallation, setQuantity, removeItem, restoreItem } = useCart();
   const [removed, setRemoved] = useState(null);
+  const [placeMissing, setPlaceMissing] = useState(false);
 
   if (!ready) return <CartSkeleton />;
   if (items.length === 0 && !removed) return <EmptyCart />;
 
-  const invalid = items.filter((item) => linePrice(item) === null);
+  const invalid = items.filter((item) => linePricing(item) === null);
 
   const remove = (item) => {
-    setRemoved({ item, index: items.indexOf(item) });
-    removeItem(item.key);
+    const index = items.indexOf(item);
+    setRemoved({ item, index, installation: removeItem(item.key) });
+  };
+
+  const handleContinue = (event) => {
+    if (invalid.length) event.preventDefault();
+    else if (stickerInstallation && !stickerInstallation.place) {
+      event.preventDefault();
+      setPlaceMissing(true);
+      focusPlace();
+    }
   };
 
   return (
@@ -71,12 +84,15 @@ export default function CartView() {
         <div role="status">
           {removed ? (
             <p className="notice notice-quiet mb-6 flex flex-wrap items-center justify-between gap-3">
-              <span>Uklonjeno iz korpe: {removed.item.name}</span>
+              <span>
+                Uklonjeno iz korpe: {removed.item.name}.
+                {removed.installation ? " Uklonjena je i ugradnja, jer u korpi više nema stikera." : ""}
+              </span>
               <button
                 type="button"
                 className="font-semibold underline underline-offset-4"
                 onClick={() => {
-                  restoreItem(removed.item, removed.index);
+                  restoreItem(removed.item, removed.index, removed.installation);
                   setRemoved(null);
                 }}
               >
@@ -92,7 +108,9 @@ export default function CartView() {
           <>
             <ul className="border-t border-ink">
               {items.map((item) => {
-                const unit = linePrice(item);
+                const pricing = linePricing(item);
+                const unit = pricing ? pricing.total : null;
+                const installation = pricing ? includedInstallation({ priceLines: pricing.lines, quantity: item.quantity }) : 0;
                 const line = summary(item);
                 return (
                   <li key={item.key} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-4 gap-y-2.5 border-b border-line py-6 md:grid-cols-[7rem_minmax(0,1fr)_auto_8.125rem] md:gap-6">
@@ -123,12 +141,29 @@ export default function CartView() {
                     <p className="tabular col-start-2 md:col-start-auto md:text-right">
                       <b className="block font-semibold">{unit !== null ? formatRSD(unit * item.quantity) : "—"}</b>
                       {unit !== null ? <small className="block text-[0.78125rem] text-ink-2">{formatRSD(unit)} po komadu</small> : null}
+                      {installation ? <small className="block text-[0.78125rem] text-ink-2">uključena ugradnja {formatRSD(installation)}</small> : null}
                     </p>
                   </li>
                 );
               })}
             </ul>
 
+            {hasStickers ? (
+              <section aria-labelledby="ugradnja-stikera" className="mt-8">
+                <h2 id="ugradnja-stikera" className="mb-3.5 text-[1.375rem] leading-tight">
+                  Ugradnja stikera
+                </h2>
+                <StickerInstallation
+                  value={stickerInstallation}
+                  onChange={(next) => {
+                    setPlaceMissing(false);
+                    setStickerInstallation(next);
+                  }}
+                  showError={placeMissing}
+                  note="Jedan dolazak za sve stikere iz korpe, bez obzira na broj komada."
+                />
+              </section>
+            ) : null}
           </>
         )}
       </div>
@@ -139,22 +174,18 @@ export default function CartView() {
             <h2 id="pregled" className="text-[1.625rem] leading-tight">
               Pregled
             </h2>
-            <dl className="tabular mt-3.5">
+            <PriceSummary summary={prices}>
               <div className="flex justify-between gap-4 py-1 text-[0.875rem] text-ink-2">
                 <dt>Broj proizvoda</dt>
                 <dd className="text-ink">{items.reduce((n, i) => n + i.quantity, 0)}</dd>
               </div>
-              <div className="mt-3 flex items-baseline justify-between gap-4 border-t border-line pt-3.5">
-                <dt className="t-label">Ukupno</dt>
-                <dd className="font-display text-[1.875rem] leading-none lg:text-[2.25rem]">{formatRSD(total)}</dd>
-              </div>
-            </dl>
+            </PriceSummary>
             {invalid.length ? <p className="notice notice-error mt-4">Uklonite stavke koje nisu dostupne da biste nastavili.</p> : null}
             <Link
               href="/checkout"
               className="btn btn-primary btn-block mt-[1.375rem]"
               aria-disabled={invalid.length ? true : undefined}
-              onClick={(event) => invalid.length && event.preventDefault()}
+              onClick={handleContinue}
             >
               Nastavite na porudžbinu
             </Link>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { allDesigns } from "@/lib/catalog";
 import { getOrders, getProducts } from "@/lib/db";
 import { formatDateTime, formatRSD } from "@/lib/format";
+import { priceSummary } from "@/lib/order-summary";
 import { syncStore } from "@/lib/store";
 
 export const metadata = { title: "Pregled" };
@@ -46,7 +47,10 @@ export default async function AdminDashboard() {
             {orders.slice(0, 6).map((order) => (
               <li key={order.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-0.5 border-b border-line py-3 sm:grid-cols-[8rem_minmax(0,1fr)_9rem_8rem]">
                 <span className="tabular font-semibold">{order.id}</span>
-                <span className="tabular text-right sm:order-last">{formatRSD(order.total || 0)}</span>
+                <span className="tabular text-right sm:order-last">
+                  {formatRSD(order.total || 0)}
+                  {priceSummary(order).totalSuffix ? <span className="t-micro block text-ink-2">+ putni troškovi</span> : null}
+                </span>
                 <span className="truncate text-ink-2">{order.customer?.ime_prezime || "—"}</span>
                 <span className="t-small text-ink-2">{formatDateTime(order.createdAt)}</span>
               </li>

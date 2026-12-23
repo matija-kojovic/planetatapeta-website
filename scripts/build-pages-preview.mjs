@@ -82,9 +82,10 @@ fs.writeFileSync(
   `"use client";
 
 import { getCategory, getDesign } from "@/lib/catalog";
-import { CART_QUANTITY, calculatePrice, describeOptions, validateOptions } from "@/lib/pricing";
+import { STICKER_CATEGORY, confirmationKey, priceSummary, stickerInstallationService } from "@/lib/order-summary";
+import { CART_QUANTITY, PRICING, calculatePrice, describeOptions, validateOptions } from "@/lib/pricing";
 
-function quote(items) {
+function quote({ items, stickerInstallation }) {
   const out = [];
   const errors = [];
   (Array.isArray(items) ? items : []).forEach((raw, index) => {
@@ -96,11 +97,13 @@ function quote(items) {
       errors.push({ index, message: "Neispravna stavka." });
       return;
     }
-    const unitPrice = calculatePrice(category.slug, options).total;
-    out.push({ name: design ? design.name : category.label, categoryLabel: category.label, details: describeOptions(category.slug, options), unitPrice, quantity, lineTotal: unitPrice * quantity });
+    const { total: unitPrice, lines: priceLines } = calculatePrice(category.slug, options);
+    out.push({ category: category.slug, designId: design?.id, priceLines, name: design ? design.name : category.label, categoryLabel: category.label, details: describeOptions(category.slug, options), unitPrice, quantity, lineTotal: unitPrice * quantity });
   });
   if (!out.length && !errors.length) errors.push({ index: -1, message: "Korpa je prazna." });
-  return { ok: errors.length === 0, total: out.reduce((sum, i) => sum + i.lineTotal, 0), errors, items: out };
+  const services = stickerInstallation && out.some((i) => i.category === STICKER_CATEGORY) ? [stickerInstallationService(stickerInstallation.place)] : [];
+  const order = { items: out, services, total: [...out.map((i) => i.lineTotal), ...services.map((s) => s.amount)].reduce((sum, n) => sum + n, 0) };
+  return { ...order, ok: errors.length === 0, errors, summary: priceSummary(order), confirmation: confirmationKey(order), stickerInstallationFee: PRICING[STICKER_CATEGORY].installation.feePerVisit };
 }
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -117,11 +120,11 @@ if (typeof window !== "undefined" && !window.__previewApi) {
         return {};
       }
     };
-    if (url.endsWith("/api/orders/quote")) return json(quote(body().items));
+    if (url.endsWith("/api/orders/quote")) return json(quote(body()));
     if (url.endsWith("/api/orders")) {
-      const q = quote(body().items);
+      const q = quote(body());
       if (!q.ok) return json({ error: q.errors[0].message }, 400);
-      return json({ order: { id: "PREGLED-" + Math.floor(100000 + Math.random() * 900000), total: q.total, createdAt: new Date().toISOString() } }, 201);
+      return json({ order: { id: "PREGLED-" + Math.floor(100000 + Math.random() * 900000), total: q.total, summary: q.summary, createdAt: new Date().toISOString() } }, 201);
     }
     if (url.endsWith("/api/contact")) return json({ ok: true });
     return realFetch(input, init);

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { installationPlace, isSticker, priceSummary, stickerInstallationService } from "@/lib/order-summary";
 import { CART_QUANTITY, calculatePrice, configurationKey, validateOptions } from "@/lib/pricing";
 
 // The cart stores what the customer chose, never prices. Prices are derived
@@ -8,6 +9,8 @@ import { CART_QUANTITY, calculatePrice, configurationKey, validateOptions } from
 // checkout), so a stale or edited localStorage value cannot change a price.
 
 const STORAGE_KEY = "planetatapeta-cart-v1";
+// Sticker installation is one choice for the whole cart: null, or { place } (lib/order-summary.js).
+const INSTALLATION_KEY = "planetatapeta-ugradnja-stikera-v1";
 const LEGACY_KEY = "printshop_cart";
 export const FIXED_PRODUCT = "proizvod";
 
@@ -26,25 +29,41 @@ function readStoredCart() {
   }
 }
 
-/** Unit price of a cart line, or null when its configuration is no longer valid. */
-export function linePrice(item) {
-  if (item.category === FIXED_PRODUCT) return Number.isInteger(item.displayPrice) ? item.displayPrice : null;
-  const { ok, options } = validateOptions(item.category, item.options);
-  return ok ? calculatePrice(item.category, options).total : null;
+function readStoredInstallation() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(INSTALLATION_KEY) || "null");
+    return stored && typeof stored === "object" ? { place: installationPlace(stored.place)?.id || null } : null;
+  } catch {
+    return null;
+  }
 }
+
+/** Unit price and price lines of a cart line, or null when its configuration is no longer valid. */
+export function linePricing(item) {
+  if (item.category === FIXED_PRODUCT) return Number.isInteger(item.displayPrice) ? { total: item.displayPrice, lines: [] } : null;
+  const { ok, options } = validateOptions(item.category, item.options);
+  return ok ? calculatePrice(item.category, options) : null;
+}
+
+export const linePrice = (item) => linePricing(item)?.total ?? null;
 
 const clampQuantity = (n) => Math.min(CART_QUANTITY.max, Math.max(CART_QUANTITY.min, Math.round(n) || 1));
 
 export function CartProvider({ children }) {
   const [items, setItems] = useState([]);
+  const [installation, setInstallation] = useState(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     // localStorage only exists in the browser, so the stored cart is loaded after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setItems(readStoredCart());
+    setInstallation(readStoredInstallation());
     setReady(true);
-    const onStorage = (event) => event.key === STORAGE_KEY && setItems(readStoredCart());
+    const onStorage = (event) => {
+      if (event.key === STORAGE_KEY) setItems(readStoredCart());
+      if (event.key === INSTALLATION_KEY) setInstallation(readStoredInstallation());
+    };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
   }, []);
@@ -58,13 +77,27 @@ export function CartProvider({ children }) {
     }
   }, [items, ready]);
 
-  /** entry: { category, designId?, productId?, options, name, image, href, displayPrice? } */
+  // Without stickers there is nothing to install, whatever is stored.
+  const hasStickers = items.some(isSticker);
+  const stickerInstallation = hasStickers ? installation : null;
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      if (installation) localStorage.setItem(INSTALLATION_KEY, JSON.stringify(installation));
+      else localStorage.removeItem(INSTALLATION_KEY);
+    } catch {
+      // Same as above.
+    }
+  }, [installation, ready]);
+
+  /** entry: { category, designId?, productId?, productCategory?, options, name, image, href, displayPrice? } */
   const addItem = useCallback((entry, quantity = 1) => {
     const key = configurationKey(entry.category, entry.designId || entry.productId, entry.options || {});
     setItems((current) => {
       const existing = current.find((item) => item.key === key);
       if (existing) {
-        return current.map((item) => (item.key === key ? { ...item, quantity: clampQuantity(item.quantity + quantity) } : item));
+        return current.map((item) => (item.key === key ? { ...item, ...entry, quantity: clampQuantity(item.quantity + quantity) } : item));
       }
       return [...current, { ...entry, key, quantity: clampQuantity(quantity) }];
     });
@@ -74,17 +107,33 @@ export function CartProvider({ children }) {
     setItems((current) => current.map((item) => (item.key === key ? { ...item, quantity: clampQuantity(quantity) } : item)));
   }, []);
 
-  const removeItem = useCallback((key) => setItems((current) => current.filter((item) => item.key !== key)), []);
-  const restoreItem = useCallback((item, index) => {
+  /** Removing the last sticker removes the installation too; the removed choice is returned so it can be restored. */
+  const removeItem = useCallback(
+    (key) => {
+      setItems((current) => current.filter((item) => item.key !== key));
+      if (!stickerInstallation || items.some((item) => isSticker(item) && item.key !== key)) return null;
+      setInstallation(null);
+      return stickerInstallation;
+    },
+    [items, stickerInstallation],
+  );
+  const restoreItem = useCallback((item, index, removedInstallation) => {
+    if (removedInstallation) setInstallation((current) => current || removedInstallation);
     setItems((current) => (current.some((i) => i.key === item.key) ? current : [...current.slice(0, index), item, ...current.slice(index)]));
   }, []);
-  const clear = useCallback(() => setItems([]), []);
+  const clear = useCallback(() => {
+    setItems([]);
+    setInstallation(null);
+  }, []);
 
   const value = useMemo(() => {
     const count = items.reduce((sum, item) => sum + item.quantity, 0);
-    const total = items.reduce((sum, item) => sum + (linePrice(item) || 0) * item.quantity, 0);
-    return { items, ready, count, total, addItem, setQuantity, removeItem, restoreItem, clear };
-  }, [items, ready, addItem, setQuantity, removeItem, restoreItem, clear]);
+    const services = stickerInstallation ? [stickerInstallationService(stickerInstallation.place)] : [];
+    const priced = items.map((item) => ({ quantity: item.quantity, priceLines: linePricing(item)?.lines || [], lineTotal: (linePrice(item) || 0) * item.quantity }));
+    const total = [...priced.map((i) => i.lineTotal), ...services.map((s) => s.amount)].reduce((sum, n) => sum + n, 0);
+    const summary = priceSummary({ items: priced, services, total });
+    return { items, ready, count, summary, hasStickers, stickerInstallation, setStickerInstallation: setInstallation, addItem, setQuantity, removeItem, restoreItem, clear };
+  }, [items, ready, hasStickers, stickerInstallation, addItem, setQuantity, removeItem, restoreItem, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

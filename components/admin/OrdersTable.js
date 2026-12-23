@@ -1,7 +1,9 @@
 "use client";
 
 import { Fragment, useMemo, useState } from "react";
+import PriceSummary from "@/components/shop/PriceSummary";
 import { formatDateTime, formatRSD } from "@/lib/format";
+import { priceSummary, stickerInstallationOf } from "@/lib/order-summary";
 
 const customerName = (order) => order.customer?.ime_prezime || "—";
 
@@ -16,6 +18,8 @@ function itemLines(item) {
   return [];
 }
 
+const installationAddress = ({ address }) => `${address?.adresa || ""}, ${address?.postanski_broj || ""} ${address?.grad || ""}`.replace(/\s+/g, " ").trim();
+
 const csvCell = (value) => {
   const text = String(value ?? "");
   // Prefix formula-like values so spreadsheets do not execute them.
@@ -24,21 +28,28 @@ const csvCell = (value) => {
 };
 
 function exportCsv(orders) {
-  const header = ["Broj", "Datum", "Status", "Kupac", "E-adresa", "Telefon", "Adresa", "Mesto", "Poštanski broj", "Napomena", "Stavke", "Ukupno (RSD)"];
-  const rows = orders.map((o) => [
-    o.id,
-    o.createdAt,
-    o.status,
-    o.customer?.ime_prezime,
-    o.customer?.email,
-    o.customer?.telefon,
-    o.customer?.adresa,
-    o.customer?.grad,
-    o.customer?.postanski_broj,
-    o.customer?.napomena,
-    (o.items || []).map((i) => `${i.name || i.title} x${i.quantity}`).join("; "),
-    o.total,
-  ]);
+  const header = ["Broj", "Datum", "Status", "Kupac", "E-adresa", "Telefon", "Adresa", "Mesto", "Poštanski broj", "Napomena", "Stavke", "Ukupno (RSD)", "Ugradnja stikera (RSD)", "Mesto ugradnje stikera", "Adresa ugradnje stikera", "Putni troškovi za stikere"];
+  const rows = orders.map((o) => {
+    const service = stickerInstallationOf(o);
+    return [
+      o.id,
+      o.createdAt,
+      o.status,
+      o.customer?.ime_prezime,
+      o.customer?.email,
+      o.customer?.telefon,
+      o.customer?.adresa,
+      o.customer?.grad,
+      o.customer?.postanski_broj,
+      o.customer?.napomena,
+      (o.items || []).map((i) => `${i.name || i.title} x${i.quantity}`).join("; "),
+      o.total,
+      service?.amount,
+      service?.placeLabel,
+      service ? installationAddress(service) : "",
+      service?.travelByAgreement ? "po dogovoru, nisu u zbiru" : "",
+    ];
+  });
   const csv = "﻿" + [header, ...rows].map((r) => r.map(csvCell).join(",")).join("\r\n");
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   const link = Object.assign(document.createElement("a"), { href: url, download: `porudzbine-${new Date().toISOString().slice(0, 10)}.csv` });
@@ -127,6 +138,8 @@ export default function OrdersTable({ initialOrders, statuses }) {
             <tbody>
               {visible.map((order) => {
                 const expanded = open === order.id;
+                const summary = priceSummary(order);
+                const service = stickerInstallationOf(order);
                 return (
                   <Fragment key={order.id}>
                     <tr className="border-b border-line align-top">
@@ -136,7 +149,10 @@ export default function OrdersTable({ initialOrders, statuses }) {
                         <span className="t-micro text-ink-2">{order.customer?.email}</span>
                       </td>
                       <td className="t-small py-3 pr-4 text-ink-2">{formatDateTime(order.createdAt)}</td>
-                      <td className="tabular py-3 pr-4 text-right">{formatRSD(order.total || 0)}</td>
+                      <td className="tabular py-3 pr-4 text-right">
+                        {formatRSD(order.total || 0)}
+                        {summary.totalSuffix ? <span className="t-micro block text-ink-2">{summary.totalSuffix}</span> : null}
+                      </td>
                       <td className="py-2 pr-4">
                         <label className="sr-only" htmlFor={`status-${order.id}`}>
                           Status porudžbine {order.id}
@@ -158,7 +174,7 @@ export default function OrdersTable({ initialOrders, statuses }) {
                       <tr id={`details-${order.id}`} className="border-b border-line bg-board">
                         <td colSpan={6} className="p-5">
                           <div className="grid gap-6 md:grid-cols-2">
-                            <dl className="t-small grid grid-cols-[8rem_1fr] gap-x-4 gap-y-1">
+                            <dl className="t-small grid grid-cols-[8rem_1fr] content-start gap-x-4 gap-y-1">
                               <dt className="text-ink-2">Telefon</dt>
                               <dd>
                                 <a href={`tel:${order.customer?.telefon}`}>{order.customer?.telefon}</a>
@@ -171,18 +187,46 @@ export default function OrdersTable({ initialOrders, statuses }) {
                               </dd>
                               <dt className="text-ink-2">Napomena</dt>
                               <dd className="whitespace-pre-wrap">{order.customer?.napomena || "—"}</dd>
+                              {service ? (
+                                <>
+                                  <dt className="mt-3 font-semibold">Ugradnja stikera</dt>
+                                  <dd className="mt-3">{service.placeLabel}</dd>
+                                  <dt className="text-ink-2">Adresa ugradnje</dt>
+                                  <dd>
+                                    {installationAddress(service)}
+                                    {service.address?.sameAsDelivery ? <span className="block text-ink-2">Ista kao adresa za dostavu</span> : null}
+                                  </dd>
+                                  <dt className="text-ink-2">Broj dolazaka</dt>
+                                  <dd>{service.visits}</dd>
+                                  <dt className="text-ink-2">Naknada</dt>
+                                  <dd className="tabular">{formatRSD(service.amount)}</dd>
+                                  {service.travelByAgreement ? (
+                                    <>
+                                      <dt className="text-ink-2">Putni troškovi</dt>
+                                      <dd>Po dogovoru, nisu u zbiru</dd>
+                                    </>
+                                  ) : null}
+                                </>
+                              ) : null}
                             </dl>
-                            <ul className="grid gap-3">
-                              {(order.items || []).map((item, i) => (
-                                <li key={i} className="t-small">
-                                  <p className="font-semibold">
-                                    {item.name || item.title} × {item.quantity}
-                                    {item.lineTotal ? <span className="tabular font-normal text-ink-2"> · {formatRSD(item.lineTotal)}</span> : null}
-                                  </p>
-                                  <p className="text-ink-2">{itemLines(item).join("; ")}</p>
-                                </li>
-                              ))}
-                            </ul>
+                            <div>
+                              <ul className="grid gap-3">
+                                {(order.items || []).map((item, i) => (
+                                  <li key={i} className="t-small">
+                                    <p className="font-semibold">
+                                      {item.name || item.title} × {item.quantity}
+                                      {item.lineTotal ? <span className="tabular font-normal text-ink-2"> · {formatRSD(item.lineTotal)}</span> : null}
+                                    </p>
+                                    <p className="text-ink-2">{itemLines(item).join("; ")}</p>
+                                  </li>
+                                ))}
+                              </ul>
+                              {summary.rows.length ? (
+                                <div className="mt-4 border-t border-line">
+                                  <PriceSummary summary={summary} />
+                                </div>
+                              ) : null}
+                            </div>
                           </div>
                         </td>
                       </tr>

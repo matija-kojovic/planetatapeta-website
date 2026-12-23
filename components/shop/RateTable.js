@@ -1,5 +1,5 @@
 import { formatRSD } from "@/lib/format";
-import { PRICING, stickerSizePrice } from "@/lib/pricing";
+import { PRICING } from "@/lib/pricing";
 
 /** Price list beside a catalogue heading (A), straight from the pricing rules. */
 export function rateRows(category) {
@@ -12,7 +12,7 @@ export function rateRows(category) {
         [`Izlazak na teren, ispod ${rules.installation.smallJobBelowM2} m²`, formatRSD(rules.installation.smallJobFee)],
       ];
     case "zidni-stikeri":
-      return rules.sizes.map((z) => [`${z.label}, ${z.width}\u00a0×\u00a0${z.height}\u00a0cm`, formatRSD(stickerSizePrice(z))]);
+      return rules.sizes.map((z) => [`${z.label}, ${z.width}\u00a0×\u00a0${z.height}\u00a0cm`, formatRSD(z.price)]);
     default:
       return [];
   }

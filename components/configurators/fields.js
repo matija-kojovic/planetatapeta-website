@@ -18,19 +18,19 @@ export function Step({ n, legend, children, describedBy }) {
   );
 }
 
-/** Radio group rendered as option rows. options: [{ value, label, detail?, hint? }]. With `step`, it is a numbered section. */
-export function ChoiceGroup({ legend, step, name, value, onChange, options, columns = 1, hint }) {
+/** Radio group rendered as option rows. options: [{ value, label, detail?, hint? }]. With `step`, it is a numbered section. `id` goes to the first radio, so an error can link to the group. */
+export function ChoiceGroup({ id, legend, step, name, value, onChange, options, columns = 1, hint, error }) {
   const hintId = useId();
   return (
-    <fieldset className={step ? "form-step" : "choice-group"} aria-describedby={hint ? hintId : undefined}>
+    <fieldset className={step ? "form-step" : "choice-group"} aria-describedby={hint || error ? hintId : undefined}>
       <legend className={step ? undefined : "label"}>
         {step ? <span className="step-n">{step}</span> : null}
         {legend}
       </legend>
       <div className={`grid gap-2 ${columns === 3 ? (options.length % 2 === 0 ? "grid-cols-2 xs:grid-cols-3" : "grid-cols-1 xs:grid-cols-3") : columns === 2 ? "grid-cols-1 xs:grid-cols-2" : "grid-cols-1"}`}>
-        {options.map((option) => (
+        {options.map((option, i) => (
           <label key={option.value} className="choice">
-            <input type="radio" name={name} value={option.value} checked={value === option.value} onChange={() => onChange(option.value)} />
+            <input id={i === 0 ? id : undefined} type="radio" aria-describedby={error ? hintId : undefined} name={name} value={option.value} checked={value === option.value} onChange={() => onChange(option.value)} />
             <span className="choice-text">
               <span className="choice-mark" aria-hidden="true" />
               <span className="min-w-0">
@@ -42,9 +42,9 @@ export function ChoiceGroup({ legend, step, name, value, onChange, options, colu
           </label>
         ))}
       </div>
-      {hint ? (
-        <p id={hintId} className="hint mt-2">
-          {hint}
+      {hint || error ? (
+        <p id={hintId} className={`${error ? "error-text" : "hint"} mt-2`}>
+          {error || hint}
         </p>
       ) : null}
     </fieldset>
@@ -145,15 +145,18 @@ export function PriceBreakdown({ price }) {
 /**
  * Total + add-to-cart. Sticks to the bottom of the screen on small viewports
  * while the form is visible, so the price and action are always in reach.
+ * item identifies the configuration when the total alone does not; totalLabel and totalSuffix
+ * describe a total that is not final.
  */
-export function AddToCartBar({ price, onAdd, quantity = 1 }) {
+export function AddToCartBar({ price, onAdd, quantity = 1, item, totalLabel = "Ukupno", totalSuffix }) {
   const { count } = useCart();
   const [added, setAdded] = useState(false);
   const total = price ? price.total * quantity : null;
-  const [shownTotal, setShownTotal] = useState(total);
+  const current = item ?? total;
+  const [shown, setShown] = useState(current);
   // A changed configuration is a new item, so the "added" confirmation no longer applies.
-  if (shownTotal !== total) {
-    setShownTotal(total);
+  if (shown !== current) {
+    setShown(current);
     setAdded(false);
   }
 
@@ -166,10 +169,11 @@ export function AddToCartBar({ price, onAdd, quantity = 1 }) {
     <div className="sticky bottom-0 z-10 -mx-[var(--gutter)] mt-3 border-t border-line bg-paper px-[var(--gutter)] pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:static lg:mx-0 lg:border-0 lg:bg-transparent lg:p-0">
       <div className="flex items-center justify-between gap-4 lg:block">
         <div className="lg:flex lg:items-baseline lg:justify-between lg:gap-4 lg:border-t lg:border-line lg:pt-3.5">
-          <p className="t-label">{quantity > 1 ? `Ukupno za ${quantity} kom` : "Ukupno"}</p>
-          <p className="tabular font-display text-[1.75rem] leading-tight lg:text-[2.25rem]" aria-live="polite">
-            {price ? formatRSD(price.total * quantity) : "—"}
-          </p>
+          <p className="t-label">{quantity > 1 ? `Ukupno za ${quantity} kom` : totalLabel}</p>
+          <div className="lg:text-right" aria-live="polite">
+            <p className="tabular font-display text-[1.75rem] leading-tight lg:text-[2.25rem]">{price ? formatRSD(price.total * quantity) : "—"}</p>
+            {totalSuffix ? <p className="text-[0.8125rem] font-medium leading-snug">{totalSuffix}</p> : null}
+          </div>
         </div>
         <button type="button" className="btn btn-primary min-w-[10.5rem] lg:mt-5 lg:w-full" onClick={handleClick}>
           Dodaj u korpu
