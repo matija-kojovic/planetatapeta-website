@@ -61,7 +61,7 @@ export default async function ProductPage({ params, searchParams }) {
         <div className="grid content-start gap-6 lg:col-span-5">
           {product.description ? <p className="t-lead measure text-ink-2">{product.description}</p> : null}
           <p className="tabular font-display text-[2rem]">{formatRSD(product.price)}</p>
-          <FixedProductActions product={{ id: product.id, title: product.title, price: product.price, image: product.image }} />
+          <FixedProductActions product={{ id: product.id, title: product.title, category: product.category, price: product.price, image: product.image }} />
         </div>
       </div>
     </>

@@ -5,11 +5,14 @@ import CartThumb from "./CartThumb";
 import { EditIcon } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 import { FIXED_PRODUCT, useCart } from "@/components/CartProvider";
+import { Toggle } from "@/components/configurators/fields";
 import { formatRSD } from "@/lib/format";
 import { optionsLine } from "@/lib/pricing";
 import { SITE_NAME } from "@/lib/site";
-import { validateCustomer } from "@/lib/validation";
+import { validateCustomer, validateInstallationAddress } from "@/lib/validation";
 import { CartSkeleton, EmptyCart } from "./CartView";
+import PriceSummary from "./PriceSummary";
+import StickerInstallation, { PLACE_ERROR, PLACE_FIELD } from "./StickerInstallation";
 import FormField, { ErrorSummary, Honeypot, RequiredNote } from "./FormField";
 
 const LABELS = {
@@ -20,9 +23,24 @@ const LABELS = {
   postanski_broj: "Poštanski broj",
   grad: "Mesto",
   napomena: "Napomena",
+  ugradnja_adresa: "Ulica i broj",
+  ugradnja_postanski_broj: "Poštanski broj",
+  ugradnja_grad: "Mesto",
 };
 
-const EMPTY = { ime_prezime: "", email: "", telefon: "", adresa: "", postanski_broj: "", grad: "", napomena: "" };
+/** In the error summary, the installation fields need names of their own. */
+const SUMMARY_LABELS = { ...LABELS, [PLACE_FIELD]: "Ugradnja", ugradnja_adresa: "Ulica i broj za ugradnju", ugradnja_postanski_broj: "Poštanski broj za ugradnju", ugradnja_grad: "Mesto za ugradnju" };
+
+const EMPTY = { ime_prezime: "", email: "", telefon: "", adresa: "", postanski_broj: "", grad: "", napomena: "", ugradnja_adresa: "", ugradnja_postanski_broj: "", ugradnja_grad: "" };
+
+/** A question, not an error: the customer knows whether a town belongs to Belgrade. */
+function placeQuestion(place, town) {
+  if (!place || !town) return "";
+  const belgrade = /beograd|београд|belgrade/i.test(town);
+  if (place === "beograd" && !belgrade) return `Ako „${town}“ nije u Beogradu, izaberite „Van Beograda“.`;
+  if (place === "van-beograda" && belgrade) return "Ako je ugradnja u Beogradu, izaberite „Beograd“.";
+  return "";
+}
 
 /** Only what the server needs to rebuild and price each line. */
 const toPayload = (items) =>
@@ -68,10 +86,7 @@ function OrderSummary({ quote, items }) {
           </li>
         ))}
       </ul>
-      <div className="mt-3 flex items-baseline justify-between gap-4 border-t border-line pt-3.5">
-        <span className="t-label">Ukupno</span>
-        <span className="tabular font-display text-[1.875rem] leading-none lg:text-[2.25rem]">{formatRSD(quote.total)}</span>
-      </div>
+      <PriceSummary summary={quote.summary} />
       <p className="mt-2.5 text-[0.8125rem] text-ink-2">Cene su izračunate za izabrane mere i opcije.</p>
     </>
   );
@@ -84,9 +99,10 @@ function Success({ order, email, phone }) {
       <dl className="mt-8 grid gap-1 border-t border-ink pt-5">
         <dt className="t-label">Broj porudžbine</dt>
         <dd className="tabular font-display text-[2.25rem] leading-tight">{order.id}</dd>
-        <dt className="t-label mt-3">Ukupno</dt>
-        <dd className="tabular text-[1.0625rem] font-medium">{formatRSD(order.total)}</dd>
       </dl>
+      <div className="max-w-[26rem]">
+        <PriceSummary summary={order.summary} />
+      </div>
       <p className="mt-5 text-ink-2">
         Ako šaljete svoju fotografiju ili pripremu za štampu, pošaljite je na{" "}
         <a className="link" href={`mailto:${email}?subject=${encodeURIComponent(`Porudžbina ${order.id}`)}`}>
@@ -107,16 +123,18 @@ function Success({ order, email, phone }) {
 }
 
 export default function Checkout({ contactEmail }) {
-  const { items, ready, clear } = useCart();
+  const { items, ready, clear, hasStickers, stickerInstallation, setStickerInstallation } = useCart();
   const [values, setValues] = useState(EMPTY);
   const [touched, setTouched] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [sameAddress, setSameAddress] = useState(true);
   const [honeypot, setHoneypot] = useState("");
   const [state, setState] = useState({ status: "idle" });
   const [quoteResult, setQuoteResult] = useState(null);
   const summaryRef = useRef(null);
   const headingRef = useRef(null);
-  const cartSignature = JSON.stringify(toPayload(items));
+  const changedRef = useRef(null);
+  const cartSignature = JSON.stringify({ items: toPayload(items), stickerInstallation });
   // A quote belongs to the cart it was requested for; while the cart changes, it is loading.
   const quote = quoteResult?.signature === cartSignature ? quoteResult : { status: "loading" };
 
@@ -127,12 +145,12 @@ export default function Checkout({ contactEmail }) {
     fetch("/api/orders/quote", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: `{"items":${cartSignature}}`,
+      body: cartSignature,
       signal: controller.signal,
     })
       .then((res) => res.json())
       .then((data) => {
-        if (data.ok) setQuote({ status: "ready", items: data.items, total: data.total });
+        if (data.ok) setQuote({ ...data, status: "ready" });
         else setQuote({ status: "error", message: data.errors?.[0]?.message || data.error || "Korpa sadrži neispravne stavke." });
       })
       .catch((error) => {
@@ -149,7 +167,21 @@ export default function Checkout({ contactEmail }) {
     headingRef.current?.focus({ preventScroll: true });
   }, [state.status]);
 
-  const validation = validateCustomer(values);
+  // The new calculation came with the refusal, so the notice belongs to that calculation only.
+  const changed = state.status === "changed" && state.signature === cartSignature ? state : null;
+  useEffect(() => {
+    if (changed) changedRef.current?.focus();
+  }, [changed]);
+
+  const customer = validateCustomer(values);
+  const separateAddress = Boolean(stickerInstallation) && !sameAddress;
+  const address = separateAddress ? validateInstallationAddress(values) : { ok: true, values: {}, errors: {} };
+  const placeMissing = Boolean(stickerInstallation) && !stickerInstallation.place;
+  const validation = {
+    ok: customer.ok && address.ok && !placeMissing,
+    errors: { ...customer.errors, ...(placeMissing ? { [PLACE_FIELD]: PLACE_ERROR } : {}), ...address.errors },
+  };
+  const question = placeQuestion(stickerInstallation?.place, (separateAddress ? values.ugradnja_grad : values.grad).trim());
   // An empty field left by tabbing past is not an error yet; it becomes one on submit.
   const errorFor = (field) => ((submitted || (touched[field] && values[field].trim())) && validation.errors[field]) || undefined;
   const update = (field) => (event) => setValues((v) => ({ ...v, [field]: event.target.value }));
@@ -196,12 +228,23 @@ export default function Checkout({ contactEmail }) {
       const response = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customer: validation.values, items: toPayload(items), website: honeypot }),
+        body: JSON.stringify({
+          customer: customer.values,
+          items: toPayload(items),
+          stickerInstallation: stickerInstallation ? { ...stickerInstallation, sameAddress, ...address.values } : null,
+          confirmation: quote.confirmation,
+          website: honeypot,
+        }),
       });
       const data = await response.json().catch(() => ({}));
       if (response.ok) {
         clear();
         setState({ status: "success", order: data.order });
+        return;
+      }
+      if (response.status === 409 && data.quote?.ok) {
+        setQuoteResult({ ...data.quote, status: "ready", signature: cartSignature });
+        setState({ status: "changed", signature: cartSignature, before: quote.total, after: data.quote.total });
         return;
       }
       setState({ status: "error", message: data.error || "Porudžbina nije poslata. Pokušajte ponovo." });
@@ -219,7 +262,7 @@ export default function Checkout({ contactEmail }) {
         <form className="grid content-start" onSubmit={handleSubmit} noValidate>
           {submitted && !validation.ok ? (
             <div className="mb-5">
-              <ErrorSummary errors={validation.errors} labels={LABELS} summaryRef={summaryRef} />
+              <ErrorSummary errors={validation.errors} labels={SUMMARY_LABELS} summaryRef={summaryRef} />
             </div>
           ) : null}
 
@@ -252,9 +295,40 @@ export default function Checkout({ contactEmail }) {
             </div>
           </fieldset>
 
+          {hasStickers ? (
+            <fieldset className="form-step">
+              <legend>
+                <span className="step-n">3</span>Ugradnja stikera
+              </legend>
+              <div className="grid gap-4">
+                <StickerInstallation
+                  value={stickerInstallation}
+                  onChange={setStickerInstallation}
+                  showError={submitted}
+                  fee={quote.stickerInstallationFee}
+                  note="Jedan dolazak za sve stikere iz porudžbine."
+                />
+                {stickerInstallation ? <Toggle label="Ugradnja je na adresi za dostavu" checked={sameAddress} onChange={setSameAddress} /> : null}
+                {separateAddress ? (
+                  <fieldset className="choice-group">
+                    <legend className="label">Adresa ugradnje</legend>
+                    <div className="grid gap-1">
+                      <FormField {...fieldProps("ugradnja_adresa")} autoComplete="section-ugradnja street-address" required />
+                      <div className="grid gap-x-4 gap-y-1 sm:grid-cols-[12rem_1fr]">
+                        <FormField {...fieldProps("ugradnja_postanski_broj")} autoComplete="section-ugradnja postal-code" inputMode="numeric" maxLength={5} />
+                        <FormField {...fieldProps("ugradnja_grad")} autoComplete="section-ugradnja address-level2" required />
+                      </div>
+                    </div>
+                  </fieldset>
+                ) : null}
+                <div role="status">{question ? <p className="notice notice-quiet">{question}</p> : null}</div>
+              </div>
+            </fieldset>
+          ) : null}
+
           <fieldset className="form-step">
             <legend>
-              <span className="step-n">3</span>Napomena
+              <span className="step-n">{hasStickers ? 4 : 3}</span>Napomena
             </legend>
             <div>
               <FormField {...fieldProps("napomena")} as="textarea" rows={4} />
@@ -264,6 +338,14 @@ export default function Checkout({ contactEmail }) {
           <Honeypot value={honeypot} onChange={setHoneypot} />
 
           <div className="grid gap-3.5 border-t border-ink pt-5">
+            {changed ? (
+              <div ref={changedRef} tabIndex={-1} role="alert" className="notice notice-error outline-none">
+                <p className="font-semibold">Obračun je promenjen. Porudžbina još nije poslata.</p>
+                <p className="mt-1">
+                  {changed.before === changed.after ? `Zbir je i dalje ${formatRSD(changed.after)}, ali su stavke promenjene.` : `Ranije ${formatRSD(changed.before)}, sada ${formatRSD(changed.after)}.`} Proverite novi obračun i potvrdite ponovo.
+                </p>
+              </div>
+            ) : null}
             {state.status === "error" ? (
               <p className="notice notice-error" role="alert">
                 {state.message}
@@ -271,7 +353,7 @@ export default function Checkout({ contactEmail }) {
             ) : null}
             {/* aria-disabled while sending: a disabled button would drop keyboard focus, and it is needed again if sending fails. */}
             <button type="submit" className="btn btn-primary w-full" disabled={quote.status !== "ready"} aria-disabled={state.status === "submitting" || undefined}>
-              {state.status === "submitting" ? "Šaljemo porudžbinu…" : "Pošaljite porudžbinu"}
+              {state.status === "submitting" ? "Šaljemo porudžbinu…" : changed ? "Potvrdite novi obračun i pošaljite" : "Pošaljite porudžbinu"}
             </button>
             <p className="text-center text-[0.84375rem] text-ink-2">
               Plaćanje nije online. Slanjem porudžbine šaljete nam podatke potrebne za njenu obradu i dostavu; javljamo vam se da potvrdimo detalje.

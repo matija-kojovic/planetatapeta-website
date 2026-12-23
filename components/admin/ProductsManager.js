@@ -136,7 +136,7 @@ export default function ProductsManager({ initialProducts, categories }) {
     <div className="mt-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="measure text-ink-2">
-          Proizvodi sa fiksnom cenom prikazuju se na stranici svoje kategorije, ispod dizajna, i imaju svoju stranicu sa dugmetom za korpu.
+          Proizvodi sa fiksnom cenom prikazuju se na stranici svoje kategorije, ispod dizajna, i imaju svoju stranicu sa dugmetom za korpu. Stikere u tri veličine i tapete po meri dodajte u odeljku Dizajni.
         </p>
         {editing === null ? (
           <button ref={addButtonRef} type="button" className="btn btn-primary" onClick={() => openForm(null)}>

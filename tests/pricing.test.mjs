@@ -24,11 +24,14 @@ test("wallpaper: installation adds 600 RSD/m² and a 2.000 RSD call-out fee belo
   assert.equal(large.total, 22500 + 15000);
 });
 
-test("wall stickers: three fixed sizes, area × the rate for that size", () => {
-  assert.equal(price("zidni-stikeri", { size: "mala" }).total, 1225); // 0,35 m² × 3500
-  assert.equal(price("zidni-stikeri", { size: "srednja" }).total, 2170); // 0,70 m² × 3100
-  assert.equal(price("zidni-stikeri", { size: "velika" }).total, 3655); // 1,3289 m² × 2750
-  assert.equal(price("zidni-stikeri", { size: "mala", color: "crvena" }).total, 1225);
+test("wall stickers: three fixed sizes, each with its own price", () => {
+  assert.equal(price("zidni-stikeri", { size: "mala" }).total, 1200);
+  assert.equal(price("zidni-stikeri", { size: "srednja" }).total, 2100);
+  assert.equal(price("zidni-stikeri", { size: "velika" }).total, 3600);
+  assert.equal(price("zidni-stikeri", { size: "mala", color: "crvena" }).total, 1200);
+  const { lines } = price("zidni-stikeri", { size: "srednja" });
+  assert.match(lines[0].label, /70\s×\s100\scm/);
+  assert.doesNotMatch(lines[0].label, /m²/);
 });
 
 test("wall stickers: unknown sizes and colours are rejected, dimensions are ignored", () => {
@@ -99,11 +102,12 @@ test("price overrides accept positive whole dinars (decimals only per cm²) and 
     "tapete.klasik": "900", // same as default: not stored
     "tapete.reljefne": "1200",
     "nalepnice.cm2": "0,38",
-    "zidni-stikeri.mala": "12.5",
+    "zidni-stikeri.mala-kom": "12.5",
+    "zidni-stikeri.velika": 2750, // retired key: held a price per m²
     "tapete.ugradnja": -1,
     "unknown.key": 5,
   });
   assert.equal(ok, false);
   assert.deepEqual(values, { "tapete.reljefne": 1200, "nalepnice.cm2": 0.38 });
-  assert.deepEqual(Object.keys(errors).sort(), ["tapete.ugradnja", "zidni-stikeri.mala"]);
+  assert.deepEqual(Object.keys(errors).sort(), ["tapete.ugradnja", "zidni-stikeri.mala-kom"]);
 });

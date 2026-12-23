@@ -5,9 +5,10 @@ import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { DEFAULT_STICKER_COLOR, DEFAULT_WALL_COLOR, WALL_COLORS } from "@/lib/colors";
 import { formatRSD } from "@/lib/format";
-import { PRICING, calculatePrice, stickerSize, stickerSizePrice, validateOptions } from "@/lib/pricing";
+import StickerInstallation, { AlreadyInCartNote, useProductInstallation } from "@/components/shop/StickerInstallation";
+import { PRICING, calculatePrice, configurationKey, stickerSize, validateOptions } from "@/lib/pricing";
 import DesignStage from "./DesignStage";
-import { AddToCartBar, ChoiceGroup, ColorSwatches, ConfiguratorLayout, PriceBreakdown } from "./fields";
+import { AddToCartBar, ChoiceGroup, ColorSwatches, ConfiguratorLayout, PriceBreakdown, Step } from "./fields";
 
 const CATEGORY = "zidni-stikeri";
 const FILTER_ID = "sticker-tint";
@@ -49,15 +50,15 @@ export default function StickerConfigurator({ design, href, intro, aside }) {
   const [wall, setWall] = useState(DEFAULT_WALL_COLOR);
 
   const { ok, options } = validateOptions(CATEGORY, recolorable ? { size, color } : { size });
-  const price = ok ? calculatePrice(CATEGORY, options) : null;
+  const installation = useProductInstallation(ok ? calculatePrice(CATEGORY, options) : null);
+  const { price } = installation;
   const chosen = stickerSize({ size });
   const stickerHex = rules.colors.find((c) => c.id === color)?.hex;
   const wallHex = WALL_COLORS.find((c) => c.id === wall)?.hex;
 
   const handleAdd = () => {
     if (!ok) return false;
-    addItem({ category: CATEGORY, designId: design.id, options, name: design.name, image: design.src, href });
-    return true;
+    return installation.add(() => addItem({ category: CATEGORY, designId: design.id, options, name: design.name, image: design.src, href }));
   };
 
   return (
@@ -97,8 +98,7 @@ export default function StickerConfigurator({ design, href, intro, aside }) {
         options={rules.sizes.map((z) => ({
           value: z.id,
           label: `${z.label}, ${z.width}\u00a0×\u00a0${z.height}\u00a0cm`,
-          hint: `${formatRSD(z.pricePerM2)}/m²`,
-          detail: formatRSD(stickerSizePrice(z)),
+          detail: formatRSD(z.price),
         }))}
         hint={`Folija: ${rules.material.toLowerCase()}.`}
       />
@@ -117,8 +117,15 @@ export default function StickerConfigurator({ design, href, intro, aside }) {
         hint="Samo za pregled, da vidite kako stiker izgleda na vašem zidu."
       />
 
-      <PriceBreakdown price={price} />
-      <AddToCartBar price={price} onAdd={handleAdd} />
+      <Step n={recolorable ? 4 : 3} legend="Ugradnja">
+        <StickerInstallation {...installation.choice} />
+      </Step>
+
+      <div>
+        <PriceBreakdown price={price} />
+        <AlreadyInCartNote show={installation.alreadyInCart} />
+      </div>
+      <AddToCartBar price={price} onAdd={handleAdd} item={configurationKey(CATEGORY, design.id, options)} totalLabel={installation.totalLabel} totalSuffix={installation.totalSuffix} />
     </ConfiguratorLayout>
   );
 }

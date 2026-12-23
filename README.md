@@ -74,6 +74,7 @@ lib/
   designs-admin.js     Admin writes for collections and designs, image upload to Storage
   images.js            Image checks and conversion (sharp), single-colour sticker detection
   orders.js            Builds and prices order items on the server
+  order-summary.js     Sticker installation (one fee per order) and the price summary
   db.js                Texts, prices, products and orders: Supabase, or JSON files with atomic writes
   auth.js              Admin login with Supabase Auth: session cookies, admin role check, same-origin check
   validation.js        Customer, contact, content and product validation
@@ -90,7 +91,9 @@ next.config.mjs        Security headers, CSP, redirects from the old URLs
 
 `lib/pricing.js` defines the products, options, size limits and **default** prices. The configurators use it to show prices, and the order API uses it to recalculate every line on the server; prices sent by the browser are ignored.
 
-Prices can be changed in the admin under **Proizvodi i cene** (every amount listed in `PRICE_FIELDS`). Only amounts that differ from the defaults are stored (Supabase `settings`, key `prices`; without Supabase `data/database/prices.json`). The server applies them before rendering or pricing an order (`syncStore()` in `lib/store.js`), and `<PricingSync>` in the root layout applies the same amounts in the browser, so the configurators, cart and server always agree. Saving revalidates the static pages. Orders already received keep the prices they were placed with. Products, options and size limits are not editable; change those in `lib/pricing.js` and run `npm test`.
+Prices can be changed in the admin under **Proizvodi i cene** (every amount listed in `PRICE_FIELDS`). Only amounts that differ from the defaults are stored (Supabase `settings`, key `prices`; without Supabase `data/database/prices.json`). The server applies them before rendering or pricing an order (`syncStore()` in `lib/store.js`), and `<PricingSync>` in the root layout applies the same amounts in the browser, so the configurators, cart and server always agree. Saving revalidates the static pages. Orders already received keep the prices they were placed with. If a price or a chosen service changes while checkout is open, the order API answers 409 with the new calculation and saves nothing until the customer confirms it. Products, options and size limits are not editable; change those in `lib/pricing.js` and run `npm test`.
+
+**Installation.** Wallpaper installation is part of each wallpaper's price. Sticker installation is a separate service of the whole order (`services` in the order record): one fee per visit for all stickers (designs, and fixed-price products in the sticker category), not multiplied by items or quantity and not reduced by wallpaper installation. Outside Belgrade, travel costs are agreed later and are never part of the total. Orders saved without `services` are shown with their saved total.
 
 Some limits did not exist on the original site and are marked `ASSUMPTION` in `lib/pricing.js` (size limits, the custom sticker quantity range, and the provisional sticker printing rate of 0,35 RSD/cm²). They need confirmation from the business.
 
