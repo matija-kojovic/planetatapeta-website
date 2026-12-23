@@ -1,4 +1,5 @@
-import { buildOrder, toQuote } from "@/lib/orders";
+import { orderableDesigns } from "@/lib/designs";
+import { buildOrder, orderedDesignIds, toQuote } from "@/lib/orders";
 import { syncStore } from "@/lib/store";
 import { clientIp, rateLimit, readJsonBody, tooManyRequests } from "@/lib/security";
 
@@ -10,5 +11,12 @@ export async function POST(request) {
   if (!body) return Response.json({ error: "Neispravan zahtev." }, { status: 400 });
 
   await syncStore();
-  return Response.json(toQuote(buildOrder(body)), { headers: { "Cache-Control": "no-store" } });
+  let designs;
+  try {
+    designs = await orderableDesigns(orderedDesignIds(body));
+  } catch (error) {
+    console.error("Cart could not be checked:", error.message);
+    return Response.json({ error: "Dostupnost proizvoda trenutno ne možemo da proverimo. Korpa je sačuvana, pokušajte ponovo za nekoliko minuta." }, { status: 503 });
+  }
+  return Response.json(toQuote(buildOrder(body, undefined, designs)), { headers: { "Cache-Control": "no-store" } });
 }

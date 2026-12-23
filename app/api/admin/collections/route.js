@@ -1,8 +1,8 @@
-import { adminWrite } from "@/lib/admin-api";
+import { adminWrite, syncForWrite } from "@/lib/admin-api";
 import { requireAdmin } from "@/lib/auth";
 import { createCollection, deleteCollection, updateCollection } from "@/lib/designs-admin";
 import { readJsonBody } from "@/lib/security";
-import { revalidateStore, syncStore } from "@/lib/store";
+import { revalidateStore } from "@/lib/store";
 
 // Admin: design collections. POST creates, PATCH edits texts or order, DELETE removes an empty one.
 async function handle(request, action, status = 200) {
@@ -11,7 +11,7 @@ async function handle(request, action, status = 200) {
   const body = await readJsonBody(request);
   if (!body) return Response.json({ error: "Neispravan zahtev." }, { status: 400 });
   return adminWrite(async () => {
-    await syncStore({ fresh: true });
+    await syncForWrite();
     const collection = await action(body);
     revalidateStore();
     return Response.json({ collection: collection ?? null }, { status });

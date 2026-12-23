@@ -1,32 +1,45 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import DesignPage, { designMetadata } from "@/components/shop/DesignPage";
 import { notFoundMetadata } from "@/components/shop/NotFoundContent";
-import { allDesigns, designHref, findDesign, getDesign } from "@/lib/catalog";
-import { syncStore } from "@/lib/store";
+import { getCollection } from "@/lib/catalog";
+import { designHref } from "@/lib/design-link";
+import { designById, designByPath, featuredDesigns } from "@/lib/designs";
+import { syncCatalog } from "@/lib/store";
 
-// Unknown slugs get notFound() below; see app/(shop)/[category]/page.js for why dynamicParams stays on.
+// Design pages are built on their first visit and then kept until an admin edit.
+// Unknown and inactive designs get notFound() below. Not `dynamicParams = false`:
+// with it, the on-demand revalidation after an admin edit fails (NoFallbackError)
+// and turns every prerendered page of this route into a 404 until the next deploy.
 
 export async function generateStaticParams() {
-  await syncStore();
-  return allDesigns().map((d) => ({ category: d.category, collection: d.collection, design: d.slug }));
+  await syncCatalog();
+  return (await featuredDesigns()).map((d) => {
+    const [category, collection, design] = d.path.split("/");
+    return { category, collection, design };
+  });
+}
+
+async function find(params) {
+  const { category, collection, design } = await params;
+  const path = `${category}/${collection}/${design}`;
+  const found = await designByPath(path);
+  return found && getCollection(found.category, found.collection) ? { design: found } : { path };
 }
 
 export async function generateMetadata({ params }) {
-  await syncStore();
-  const { category, collection, design } = await params;
-  const found = findDesign(category, collection, design);
-  return found ? designMetadata(found) : notFoundMetadata;
+  await syncCatalog();
+  const { design } = await find(params);
+  return design ? designMetadata(design) : notFoundMetadata;
 }
 
 export default async function Page({ params }) {
-  await syncStore();
-  const { category, collection, design } = await params;
-  const found = findDesign(category, collection, design);
-  if (!found) {
-    // A design's id is its first address, so after a rename or a move that address still leads to it.
-    const moved = getDesign(`${category}/${collection}/${design}`);
+  await syncCatalog();
+  const { design, path } = await find(params);
+  if (!design) {
+    // A design's id is its first address, so designs moved before addresses became permanent are still found there.
+    const moved = await designById(path);
     if (moved) permanentRedirect(designHref(moved));
     notFound();
   }
-  return <DesignPage design={found} />;
+  return <DesignPage design={design} />;
 }

@@ -35,7 +35,7 @@ The shop works without any environment variables. The admin stays locked until `
 | `ORDER_NOTIFY_EMAIL` | no | Inbox for order and contact notifications. Defaults to `planetatapeta20@gmail.com`. |
 | `NEXT_PUBLIC_SITE_URL` | in production | Public origin for canonical URLs, `sitemap.xml`, `robots.txt` and JSON-LD. Defaults to the Vercel production domain, or `http://localhost:3000` outside Vercel. |
 | `SUPABASE_URL` | in production | `https://krpzvqwwujuwxilnland.supabase.co`. Without it the site uses the JSON files in `data/`. |
-| `SUPABASE_PUBLISHABLE_KEY` | in production | Publishable key (`sb_publishable_…`); reads the public catalogue, prices and texts, and signs admins in. |
+| `SUPABASE_PUBLISHABLE_KEY` | in production | Publishable key (`sb_publishable_…`); every public read uses it, so row level security hides inactive designs. Also signs admins in. |
 | `SUPABASE_SECRET_KEY` | in production | Secret key (`sb_secret_…`); admin edits, orders and uploads. Server only. |
 | `CRON_SECRET` | in production | Random string for `/api/cron/keepalive` (Vercel Cron, daily), which keeps the free Supabase project from pausing. |
 
@@ -48,7 +48,7 @@ The shop works without any environment variables. The admin stays locked until `
 | `npm run dev` | Development server with hot reload. |
 | `npm test` | Unit tests for pricing, option validation, admin auth, CSRF guard, form validation and HTML escaping. |
 | `npm run lint` | ESLint (`eslint-config-next`). |
-| `npm run build` | Production build. Category, collection and design pages are statically generated. |
+| `npm run build` | Production build. Design pages are generated on their first visit and kept until an admin edit; category and collection pages are rendered per request from cached data. |
 | `npm start` | Serves the production build (run `npm run build` first). |
 | `npm run seed:orders` | Adds clearly fake test orders to the git-ignored `data/database/orders.json`, so the admin can be tried with data (`-- 20` for more). Refuses to run in production. |
 | `npm run catalog` | Regenerates `data/designs.json` from the image folders in `public/` (uses `sharp`, installed with Next.js). Run it after adding or removing design images, and commit the result. |
@@ -68,7 +68,9 @@ components/
   admin/               Admin navigation, tables and forms
 lib/
   pricing.js           The only source of prices and option rules, shared by browser and server
-  catalog.js           Categories (in code), collections and designs (from the store)
+  catalog.js           Categories (in code), collections and counts (from the store), the JSON catalogue
+  designs.js           Public reads of designs, active ones only: lists by 24, one design, related, sitemap, cart check
+  search.js            Text folding and query limits shared by the browser and the server
   store.js             Loads the data snapshot from Supabase or data/ (cached, tag "store") and revalidates after admin edits
   supabase.js          Supabase clients (publishable key for reads, secret key for writes)
   designs-admin.js     Admin writes for collections and designs, image upload to Storage
@@ -145,8 +147,10 @@ The site is hosted on Vercel. `vercel.json` pins functions to the `dub1` (Dublin
 With `SUPABASE_URL` set, the catalogue (collections and designs), texts, prices, fixed-price products and orders live in Supabase (schema in `supabase/migrations/`). Pages call `syncStore()` (`lib/store.js`), which loads one cached snapshot; every admin edit expires it and revalidates the pages, so changes show on the next visit. Orders are priced from fresh data.
 
 - **Security**: the public tables (`settings`, `collections`, `designs`, `products`) can be read with the publishable key; `orders` has no public access at all. Every write goes through the Next.js server with the secret key, after the admin session check.
-- **Designs** are managed in the admin under **Dizajni**: upload (shrunk in the browser, converted to WebP on the server, stored in the `images` bucket), rename, move to another collection, reorder, mark as featured on the homepage, mark stickers as "boja po izboru", delete. Collections can be added, renamed and deleted when empty. A design's id never changes, so orders and saved carts keep working after a move or rename. The designs that came with the repository keep their images in `public/`.
-- **Fallback**: if Supabase cannot be reached (for example a paused free project), the shop serves the JSON files in `data/` and the admin shows that edits are not possible.
+- **Designs** are managed in the admin under **Dizajni**: server-side search, filters and pages of 24, upload (shrunk in the browser, converted to WebP with a thumbnail, stored in the `images` bucket), editing, replacing the picture, order, single and bulk activation, archive, delete. New designs start inactive, and activation needs a name, alt text and a usable picture. A design's address (`url_path`) never changes with its name or category. A design that is in an order cannot be deleted, only archived. Warnings and the source of imported designs are in the private table `design_sources`.
+- **Sticker import**: `node scripts/import-stickers.mjs --catalogue <folder> --private <folder outside the repo> --dry-run` (see the top of the script for batches, resuming and `--rollback`). Imported designs are always inactive.
+- **Rolling back to a version from before migration 0003**: that code read designs with the secret key and did not know about `active`, so it would show inactive designs. First run `revoke select on public.designs from service_role;`, which makes it use the JSON catalogue; after returning to the current version run `grant select on public.designs to service_role;`.
+- **Fallback**: if Supabase cannot be reached, texts and prices come from the JSON files in `data/`, but designs do not, because the files do not know which ones were deactivated: pages already built stay up, others show an error with a retry button, and orders are refused with the cart kept.
 - **Without Supabase** (local development): everything is read from and written to `data/`, as before. `npm run catalog` rebuilds `data/designs.json` from the image folders; it does not touch Supabase.
 
 ### Deployment limitations

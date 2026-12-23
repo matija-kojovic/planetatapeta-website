@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
+import { isPrepared } from "@/lib/design-link";
 import { formatRSD } from "@/lib/format";
 import { PRICING, calculatePrice, validateOptions } from "@/lib/pricing";
 import DesignStage from "./DesignStage";
@@ -18,7 +19,7 @@ const copy = {
   measureHint: "Izmerite zid na najširem i najvišem mestu.",
 };
 
-export default function WallConfigurator({ design, href, intro, aside }) {
+export default function WallConfigurator({ design, href, intro, aside, preview = false }) {
   const category = "tapete";
   const rules = PRICING[category];
   const { addItem } = useCart();
@@ -62,7 +63,7 @@ export default function WallConfigurator({ design, href, intro, aside }) {
           height={ok || !errors.height ? numericHeight : 0}
           caption={copy.caption}
           renderPreview={(d) => (
-            <Image src={d.src} alt="" fill sizes="(min-width: 1024px) 54vw, 92vw" className="object-cover" />
+            <Image src={d.src} alt="" fill sizes="(min-width: 1024px) 54vw, 92vw" unoptimized={isPrepared(d.src)} className="object-cover" />
           )}
         />
       }
@@ -107,7 +108,7 @@ export default function WallConfigurator({ design, href, intro, aside }) {
       </Step>
 
       <PriceBreakdown price={price} />
-      <AddToCartBar price={price} onAdd={handleAdd} />
+      {preview ? null : <AddToCartBar price={price} onAdd={handleAdd} />}
     </ConfiguratorLayout>
   );
 }

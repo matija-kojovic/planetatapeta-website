@@ -47,6 +47,14 @@ export function linePricing(item) {
 
 export const linePrice = (item) => linePricing(item)?.total ?? null;
 
+/** Only what the server needs to rebuild and price each line. */
+export const toPayload = (items) =>
+  items.map((item) =>
+    item.category === FIXED_PRODUCT
+      ? { category: FIXED_PRODUCT, productId: item.productId, quantity: item.quantity }
+      : { category: item.category, designId: item.designId, options: item.options, quantity: item.quantity }
+  );
+
 const clampQuantity = (n) => Math.min(CART_QUANTITY.max, Math.max(CART_QUANTITY.min, Math.round(n) || 1));
 
 export function CartProvider({ children }) {

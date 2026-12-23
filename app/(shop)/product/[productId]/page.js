@@ -3,7 +3,9 @@ import { notFound, permanentRedirect } from "next/navigation";
 import FixedProductActions from "@/components/shop/FixedProductActions";
 import { notFoundMetadata } from "@/components/shop/NotFoundContent";
 import PageHeader from "@/components/shop/PageHeader";
-import { designHref, findDesignBySrc, getCategory, legacyProductHref } from "@/lib/catalog";
+import { getCategory, legacyProduct } from "@/lib/catalog";
+import { designHref } from "@/lib/design-link";
+import { designByImage } from "@/lib/designs";
 import { getProduct } from "@/lib/db";
 import { formatRSD, metaDescription } from "@/lib/format";
 import { syncStore } from "@/lib/store";
@@ -32,14 +34,16 @@ export default async function ProductPage({ params, searchParams }) {
 
   if (LEGACY_CONFIGURATORS[productId]) {
     const img = (await searchParams).img;
-    const design = typeof img === "string" ? findDesignBySrc(img) : null;
+    const design = typeof img === "string" ? await designByImage(img) : null;
     permanentRedirect(design ? designHref(design) : LEGACY_CONFIGURATORS[productId]);
   }
 
   const product = getProduct(productId);
   if (!product) {
-    const legacy = legacyProductHref(productId);
-    if (legacy) permanentRedirect(legacy);
+    const legacy = legacyProduct(productId);
+    if (legacy?.href) permanentRedirect(legacy.href);
+    const design = legacy ? await designByImage(legacy.image) : null;
+    if (design) permanentRedirect(designHref(design));
     notFound();
   }
 

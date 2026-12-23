@@ -1,17 +1,15 @@
 import Link from "next/link";
-import { CATEGORIES, allDesigns, designHref, getCollections } from "@/lib/catalog";
+import { CATEGORIES, getCollections } from "@/lib/catalog";
+import { collectionHref } from "@/lib/design-link";
 import { priceTeaser } from "@/lib/pricing";
 import { phoneDigits } from "@/lib/site";
 import { CartLink, DesktopNav, MobileMenu, SearchDialog } from "./HeaderClient";
 
-/** Everything search looks through: categories, collections and designs (name, link, context, image). */
+/** Categories and collections for the search dialog; designs are searched on the server (/api/catalog). */
 function searchIndex() {
-  const collections = CATEGORIES.flatMap((c) => getCollections(c.slug).map((col) => ({ ...col, categoryLabel: c.label })));
-  const collectionLabel = (d) => collections.find((c) => c.category === d.category && c.slug === d.collection)?.label || "";
   return [
     ...CATEGORIES.map((c) => ({ name: c.label, href: `/${c.slug}`, context: "Kategorija" })),
-    ...collections.map((c) => ({ name: c.label, href: `/${c.category}/${c.slug}`, context: `Kolekcija, ${c.categoryLabel.toLowerCase()}` })),
-    ...allDesigns().map((d) => ({ name: d.name, href: designHref(d), context: collectionLabel(d), src: d.src })),
+    ...CATEGORIES.flatMap((c) => getCollections(c.slug).map((col) => ({ name: col.label, key: `${c.slug}/${col.slug}`, href: collectionHref(c.slug, col.slug), context: `Kolekcija, ${c.label.toLowerCase()}` }))),
   ];
 }
 
