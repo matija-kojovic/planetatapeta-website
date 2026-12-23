@@ -33,7 +33,7 @@ The shop works without any environment variables. The admin stays locked until `
 |---|---|---|
 | `EMAIL_USER`, `EMAIL_PASS` | for e-mail | Gmail address and [app password](https://support.google.com/accounts/answer/185833) for order and contact e-mails. |
 | `ORDER_NOTIFY_EMAIL` | no | Inbox for order and contact notifications. Defaults to `planetatapeta20@gmail.com`. |
-| `NEXT_PUBLIC_SITE_URL` | in production | Public origin for canonical URLs, `sitemap.xml`, `robots.txt` and JSON-LD. Defaults to `http://localhost:3000`. |
+| `NEXT_PUBLIC_SITE_URL` | in production | Public origin for canonical URLs, `sitemap.xml`, `robots.txt` and JSON-LD. Defaults to the Vercel production domain, or `http://localhost:3000` outside Vercel. |
 | `SUPABASE_URL` | in production | `https://krpzvqwwujuwxilnland.supabase.co`. Without it the site uses the JSON files in `data/`. |
 | `SUPABASE_PUBLISHABLE_KEY` | in production | Publishable key (`sb_publishable_…`); reads the public catalogue, prices and texts, and signs admins in. |
 | `SUPABASE_SECRET_KEY` | in production | Secret key (`sb_secret_…`); admin edits, orders and uploads. Server only. |

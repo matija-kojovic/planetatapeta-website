@@ -28,17 +28,28 @@ export function designMetadata(design) {
   };
 }
 
+// Everything is made to order and can always be ordered.
+const IN_STOCK = "https://schema.org/InStock";
+
 /** Accurate offer data only: per-m² unit price or the size price range. */
 function offerFor(category) {
   if (category === "zidni-stikeri") {
     const prices = PRICING[category].sizes.map(stickerSizePrice);
-    return { "@type": "AggregateOffer", priceCurrency: "RSD", lowPrice: Math.min(...prices), highPrice: Math.max(...prices) };
+    return {
+      "@type": "AggregateOffer",
+      priceCurrency: "RSD",
+      lowPrice: Math.min(...prices),
+      highPrice: Math.max(...prices),
+      offerCount: prices.length,
+      availability: IN_STOCK,
+    };
   }
   const lowest = Math.min(...PRICING[category].materials.map((m) => m.pricePerM2));
   return {
     "@type": "Offer",
     priceCurrency: "RSD",
     price: lowest,
+    availability: IN_STOCK,
     priceSpecification: { "@type": "UnitPriceSpecification", price: lowest, priceCurrency: "RSD", unitCode: "MTK", unitText: "m²" },
   };
 }

@@ -255,7 +255,7 @@ Design tokens (`app/globals.css`, Tailwind v4 `@theme`):
 ### SEO (✅)
 - Unique titles (`%s | PLANETATAPETA` template) and descriptions per category, collection and design; canonical URLs; Open Graph (design image on design pages; default OG image from the logo).
 - `lang="sr-Latn"`, one H1 per page, crawlable links everywhere, server-rendered content (the homepage H1 and products are in the HTML; previously they were client-fetched).
-- `sitemap.xml` (home, categories, collections, 197 designs, fixed products, contact). `robots.txt` disallows `/admin`, `/api/`, `/cart`, `/checkout`. Cart, checkout, admin, 404 and legal placeholders are `noindex`.
+- `sitemap.xml` (home, categories, collections, 197 designs, fixed products, contact). `robots.txt` disallows `/admin` and `/api/`. Cart, checkout, admin, 404 and legal placeholders are `noindex`.
 - JSON-LD: LocalBusiness (home), CollectionPage (categories), BreadcrumbList (all crumbs), Product + Offer on design pages. Offers use only real data: per-m² `UnitPriceSpecification` (MTK) for wallpaper and stickers, and `AggregateOffer` over preset prices for canvas. No ratings, reviews or availability were invented.
 - Copy fixed: diacritics ("Oživite" etc.), "Gradski pejzaži and" → Serbian, "Grad/Mermer tapete" → "Gradske/Mermerne tapete", "poliptisi" removed, design names "sobu #1" → "Stiker za sobu 01", "Moderna Štamparija" template title removed, consistent "RSD" (no "din").
 
