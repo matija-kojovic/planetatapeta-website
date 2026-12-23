@@ -81,7 +81,7 @@ npm run catalog      # regenerate data/designs.json after adding/removing design
 | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Admin login (Supabase Auth, `app_metadata.role = "admin"`; see README). Without them the admin stays locked (fail closed). |
 | `EMAIL_USER`, `EMAIL_PASS` | Gmail account + app password for order and contact e-mails. Without them, e-mails are skipped. |
 | `ORDER_NOTIFY_EMAIL` | Inbox for order/contact mail. Default `planetatapeta20@gmail.com` (the original hardcoded recipient). |
-| `NEXT_PUBLIC_SITE_URL` | Public origin for canonical URLs, sitemap and JSON-LD (e.g. the production domain). Defaults to `http://localhost:3000`. |
+| `NEXT_PUBLIC_SITE_URL` | Public origin for canonical URLs, sitemap and JSON-LD (e.g. the production domain). Defaults to the Vercel production domain, or `http://localhost:3000` outside Vercel. |
 
 ### Directory map (current working tree)
 
@@ -256,7 +256,7 @@ Design tokens (`app/globals.css`, Tailwind v4 `@theme`):
 - Unique titles (`%s | PLANETATAPETA` template) and descriptions per category, collection and design; canonical URLs; Open Graph (design image on design pages; default OG image from the logo).
 - `lang="sr-Latn"`, one H1 per page, crawlable links everywhere, server-rendered content (the homepage H1 and products are in the HTML; previously they were client-fetched).
 - `sitemap.xml` (home, categories, collections, 197 designs, fixed products, contact). `robots.txt` disallows `/admin` and `/api/`. Cart, checkout, admin, 404 and legal placeholders are `noindex`.
-- JSON-LD: LocalBusiness (home), CollectionPage (categories), BreadcrumbList (all crumbs), Product + Offer on design pages. Offers use only real data: per-m² `UnitPriceSpecification` (MTK) for wallpaper and stickers, and `AggregateOffer` over preset prices for canvas. No ratings, reviews or availability were invented.
+- JSON-LD: LocalBusiness (home), CollectionPage (categories), BreadcrumbList (all crumbs), Product on design pages, deliberately without `offers`: the total depends on the chosen size and material, so a single price or an availability claim would mislead. The pages are therefore not eligible for Google product rich results. No ratings or reviews were invented.
 - Copy fixed: diacritics ("Oživite" etc.), "Gradski pejzaži and" → Serbian, "Grad/Mermer tapete" → "Gradske/Mermerne tapete", "poliptisi" removed, design names "sobu #1" → "Stiker za sobu 01", "Moderna Štamparija" template title removed, consistent "RSD" (no "din").
 
 ### Performance (✅ implemented; ⬜ not yet measured)

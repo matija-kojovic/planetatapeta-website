@@ -1,10 +1,11 @@
 import Image from "next/image";
 import { notFound, permanentRedirect } from "next/navigation";
 import FixedProductActions from "@/components/shop/FixedProductActions";
+import { notFoundMetadata } from "@/components/shop/NotFoundContent";
 import PageHeader from "@/components/shop/PageHeader";
 import { designHref, findDesignBySrc, getCategory, legacyProductHref } from "@/lib/catalog";
 import { getProduct } from "@/lib/db";
-import { formatRSD } from "@/lib/format";
+import { formatRSD, metaDescription } from "@/lib/format";
 import { syncStore } from "@/lib/store";
 
 // /product/{id} serves fixed-price products from the admin, and permanently
@@ -17,10 +18,10 @@ const LEGACY_CONFIGURATORS = { tapeta: "/tapete", stiker: "/zidni-stikeri", "sli
 export async function generateMetadata({ params }) {
   await syncStore();
   const product = getProduct((await params).productId);
-  if (!product) return { robots: { index: false } };
+  if (!product) return notFoundMetadata;
   return {
     title: product.title,
-    description: product.description?.slice(0, 160) || `${product.title}, ${formatRSD(product.price)}.`,
+    description: metaDescription(product.description || `${product.title}, ${formatRSD(product.price)}.`),
     alternates: { canonical: `/product/${product.id}` },
   };
 }

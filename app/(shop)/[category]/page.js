@@ -5,13 +5,14 @@ import CollectionChips from "@/components/shop/CollectionChips";
 import DesignCard from "@/components/shop/DesignCard";
 import FixedProducts from "@/components/shop/FixedProducts";
 import JsonLd from "@/components/shop/JsonLd";
+import { notFoundMetadata } from "@/components/shop/NotFoundContent";
 import PageHeader from "@/components/shop/PageHeader";
 import { ProductIntro, ProductSpec, SPEC } from "@/components/shop/ProductParts";
 import RateTable from "@/components/shop/RateTable";
 import { CATEGORIES, categoryCover, getCategory, getCollection, getDesign, getDesigns } from "@/lib/catalog";
 import { getContent } from "@/lib/db";
 import { priceTeaser } from "@/lib/pricing";
-import { absoluteUrl } from "@/lib/site";
+import { OPEN_GRAPH, absoluteUrl } from "@/lib/site";
 import { syncStore } from "@/lib/store";
 
 // Unknown slugs get notFound() below. Not `dynamicParams = false`: with it, the
@@ -27,13 +28,13 @@ const ogImage = (design) => (design ? { url: design.src, width: design.width, he
 export async function generateMetadata({ params }) {
   await syncStore();
   const category = getCategory((await params).category);
-  if (!category) return {};
+  if (!category) return notFoundMetadata;
   return {
-    title: `${category.label} po meri`,
-    description: `${category.summary} ${category.intro}`.slice(0, 160),
+    title: category.metaTitle,
+    description: category.metaDescription,
     alternates: { canonical: `/${category.slug}` },
-    // A page-level openGraph replaces the root one, so the image is set here too.
-    openGraph: { title: `${category.label} | PLANETATAPETA`, url: `/${category.slug}`, images: [ogImage(categoryCover(category.slug))] },
+    // A page-level openGraph replaces the root one, so the shared fields and the image are set here too.
+    openGraph: { ...OPEN_GRAPH, title: `${category.label} | PLANETATAPETA`, url: `/${category.slug}`, images: [ogImage(categoryCover(category.slug))] },
   };
 }
 

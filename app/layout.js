@@ -1,6 +1,6 @@
 import { Newsreader, Schibsted_Grotesk } from "next/font/google";
 import { getContent } from "@/lib/db";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { OPEN_GRAPH, SITE_NAME, SITE_URL } from "@/lib/site";
 import PricingSync from "@/components/PricingSync";
 import { syncStore } from "@/lib/store";
 import "./globals.css";
@@ -27,7 +27,7 @@ export async function generateMetadata() {
     title: { default: seo.title, template: `%s | ${SITE_NAME}` },
     description: seo.description,
     applicationName: SITE_NAME,
-    openGraph: { type: "website", locale: "sr_RS", siteName: SITE_NAME },
+    openGraph: OPEN_GRAPH,
     formatDetection: { telephone: false },
   };
 }

@@ -1,5 +1,6 @@
 import { notFound, permanentRedirect } from "next/navigation";
 import DesignPage, { designMetadata } from "@/components/shop/DesignPage";
+import { notFoundMetadata } from "@/components/shop/NotFoundContent";
 import { allDesigns, designHref, findDesign, getDesign } from "@/lib/catalog";
 import { syncStore } from "@/lib/store";
 
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }) {
   await syncStore();
   const { category, collection, design } = await params;
   const found = findDesign(category, collection, design);
-  return found ? designMetadata(found) : {};
+  return found ? designMetadata(found) : notFoundMetadata;
 }
 
 export default async function Page({ params }) {

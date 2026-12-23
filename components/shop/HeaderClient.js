@@ -15,7 +15,7 @@ const OPEN_SEARCH = "planetatapeta:search";
 export function DesktopNav({ items }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Proizvodi" className="hidden border-y border-line lg:block">
+    <nav aria-label="Glavna navigacija" className="hidden border-y border-line lg:block">
       <ul className="page flex flex-wrap justify-center gap-x-[2.125rem]">
         {items.map((item) => (
           <li key={item.href}>
@@ -101,7 +101,7 @@ export function MobileMenu({ items, phone }) {
             Pretraga
           </button>
 
-          <nav aria-label="Proizvodi">
+          <nav aria-label="Glavna navigacija">
             <ul>
               {items.map((item) => (
                 <li key={item.href}>
@@ -172,7 +172,7 @@ export function SearchDialog({ index }) {
         onClick={(event) => event.target === dialogRef.current && close()}
       >
         <div className="flex max-h-[inherit] flex-col">
-          <div className="flex items-center gap-3 border-b border-line px-5 py-3">
+          <div className="flex items-center gap-3 border-b border-line px-5 py-3 has-[input:focus-visible]:border-teal has-[input:focus-visible]:shadow-[inset_0_-1px_0_var(--color-teal)]">
             <SearchIcon size={20} className="shrink-0 text-ink-2" />
             <label htmlFor="site-search" className="sr-only">
               Pretražite dizajne i proizvode
@@ -185,7 +185,7 @@ export function SearchDialog({ index }) {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Pretražite dizajne i proizvode"
               autoComplete="off"
-              className="min-h-11 min-w-0 flex-1 bg-transparent text-[1.0625rem] outline-none placeholder:text-[#6a7675]"
+              className="min-h-11 min-w-0 flex-1 bg-transparent text-[1.0625rem] outline-none placeholder:text-ink-2"
             />
             <button type="button" onClick={close} className="-mr-3 grid min-h-11 min-w-11 place-items-center" aria-label="Zatvori pretragu">
               <CloseIcon size={22} />

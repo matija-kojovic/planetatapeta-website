@@ -16,6 +16,7 @@
   --color-teal: #285448;       /* forest green actions, 8.4:1 with ivory */
   --color-teal-deep: #1d4036;
   --color-gold: #b38b59;       /* tan dimension lines and accents */
+  --color-gold-text: #86622f; /* tan for text, 5:1 on paper */
   --color-sage: #91a090;
   --color-line: #e2dacb;       /* separators */
   --color-edge: #8c8577;       /* form control borders, 3.3:1 */
@@ -64,8 +65,9 @@
 
   ::selection { background: var(--color-teal); color: #fff; }
 
+  /* Dark surfaces set --focus-color (see .on-dark). */
   :focus-visible {
-    outline: 2px solid var(--color-ink);
+    outline: 2px solid var(--focus-color, var(--color-ink));
     outline-offset: 3px;
   }
 
@@ -108,6 +110,9 @@
     margin-inline: auto;
     padding-inline: var(--gutter);
   }
+
+  /* Forest surfaces (utility bar, footer): an ivory focus ring, since the ink one disappears there. */
+  .on-dark { --focus-color: var(--color-foot); }
 
   .rule { border: 0; border-top: 1px solid var(--color-line); }
 
@@ -283,7 +288,7 @@
   .swatch:has(input:checked) .swatch-dot { box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14), 0 0 0 2px var(--color-paper), 0 0 0 4px var(--color-teal); }
   .swatch:has(input:focus-visible) { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 
-  .choice-text { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+  .choice-text { display: flex; align-items: center; gap: 0.75rem; min-width: 0; overflow-wrap: anywhere; }
   .choice-price { font-size: 0.875rem; color: var(--color-ink-2); white-space: nowrap; font-variant-numeric: lining-nums; }
 
   /* ── Dimension lines: the architectural measurement device ───────────── */

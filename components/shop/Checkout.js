@@ -6,6 +6,8 @@ import { EditIcon } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 import { FIXED_PRODUCT, useCart } from "@/components/CartProvider";
 import { formatRSD } from "@/lib/format";
+import { optionsLine } from "@/lib/pricing";
+import { SITE_NAME } from "@/lib/site";
 import { validateCustomer } from "@/lib/validation";
 import { CartSkeleton, EmptyCart } from "./CartView";
 import FormField, { ErrorSummary, Honeypot, RequiredNote } from "./FormField";
@@ -59,7 +61,7 @@ function OrderSummary({ quote, items }) {
             <span className="min-w-0">
               <b className="block font-semibold">{item.name}</b>
               <small className="block text-[0.8125rem] text-ink-2">
-                {item.details.map(([, v]) => v).join(" · ") || item.categoryLabel} · {item.quantity} kom
+                {optionsLine(item.details) || item.categoryLabel} · {item.quantity} kom
               </small>
             </span>
             <span className="tabular whitespace-nowrap">{formatRSD(item.lineTotal)}</span>
@@ -70,14 +72,14 @@ function OrderSummary({ quote, items }) {
         <span className="t-label">Ukupno</span>
         <span className="tabular font-display text-[1.875rem] leading-none lg:text-[2.25rem]">{formatRSD(quote.total)}</span>
       </div>
-      <p className="mt-2.5 text-[0.8125rem] text-ink-2">Cene su izračunate na serveru za izabrane mere.</p>
+      <p className="mt-2.5 text-[0.8125rem] text-ink-2">Cene su izračunate za izabrane mere i opcije.</p>
     </>
   );
 }
 
 function Success({ order, email, phone }) {
   return (
-    <div className="max-w-[42.5rem] pb-6" role="status">
+    <div className="max-w-[42.5rem] pb-6">
       <p className="t-lead">Javićemo vam se na broj {phone} da potvrdimo detalje porudžbine, dostavu i ugradnju, ako ste je izabrali.</p>
       <dl className="mt-8 grid gap-1 border-t border-ink pt-5">
         <dt className="t-label">Broj porudžbine</dt>
@@ -113,6 +115,7 @@ export default function Checkout({ contactEmail }) {
   const [state, setState] = useState({ status: "idle" });
   const [quoteResult, setQuoteResult] = useState(null);
   const summaryRef = useRef(null);
+  const headingRef = useRef(null);
   const cartSignature = JSON.stringify(toPayload(items));
   // A quote belongs to the cart it was requested for; while the cart changes, it is loading.
   const quote = quoteResult?.signature === cartSignature ? quoteResult : { status: "loading" };
@@ -138,6 +141,14 @@ export default function Checkout({ contactEmail }) {
     return () => controller.abort();
   }, [ready, cartSignature]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // The form is gone after a successful order, so focus moves to the confirmation heading, which announces it.
+  useEffect(() => {
+    if (state.status !== "success") return;
+    document.title = `Porudžbina je poslata | ${SITE_NAME}`;
+    window.scrollTo({ top: 0 });
+    headingRef.current?.focus({ preventScroll: true });
+  }, [state.status]);
+
   const validation = validateCustomer(values);
   // An empty field left by tabbing past is not an error yet; it becomes one on submit.
   const errorFor = (field) => ((submitted || (touched[field] && values[field].trim())) && validation.errors[field]) || undefined;
@@ -147,8 +158,10 @@ export default function Checkout({ contactEmail }) {
   // The page heading follows the state, so the confirmation is not titled "Podaci za dostavu".
   const heading = (text, label) => (
     <div className="mb-8 mt-3">
-      {label ? <p className="t-label mb-2.5">{label}</p> : null}
-      <h1 className="t-section">{text}</h1>
+      {label ? <p id="heading-label" className="t-label mb-2.5">{label}</p> : null}
+      <h1 ref={headingRef} tabIndex={-1} aria-describedby={label ? "heading-label" : undefined} className="t-section outline-none">
+        {text}
+      </h1>
     </div>
   );
   if (state.status === "success") {
@@ -170,6 +183,7 @@ export default function Checkout({ contactEmail }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (state.status === "submitting") return;
     setSubmitted(true);
     if (!validation.ok) {
       requestAnimationFrame(() => summaryRef.current?.focus());
@@ -188,7 +202,6 @@ export default function Checkout({ contactEmail }) {
       if (response.ok) {
         clear();
         setState({ status: "success", order: data.order });
-        window.scrollTo({ top: 0 });
         return;
       }
       setState({ status: "error", message: data.error || "Porudžbina nije poslata. Pokušajte ponovo." });
@@ -256,7 +269,8 @@ export default function Checkout({ contactEmail }) {
                 {state.message}
               </p>
             ) : null}
-            <button type="submit" className="btn btn-primary w-full" disabled={state.status === "submitting" || quote.status !== "ready"}>
+            {/* aria-disabled while sending: a disabled button would drop keyboard focus, and it is needed again if sending fails. */}
+            <button type="submit" className="btn btn-primary w-full" disabled={quote.status !== "ready"} aria-disabled={state.status === "submitting" || undefined}>
               {state.status === "submitting" ? "Šaljemo porudžbinu…" : "Pošaljite porudžbinu"}
             </button>
             <p className="text-center text-[0.84375rem] text-ink-2">
