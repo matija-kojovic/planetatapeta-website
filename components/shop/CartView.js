@@ -6,7 +6,7 @@ import { useState } from "react";
 import { FIXED_PRODUCT, linePrice, useCart } from "@/components/CartProvider";
 import { QuantityStepper } from "@/components/configurators/fields";
 import { formatRSD } from "@/lib/format";
-import { describeOptions, validateOptions } from "@/lib/pricing";
+import { describeOptions, optionsLine, validateOptions } from "@/lib/pricing";
 import CartThumb from "./CartThumb";
 
 const CATEGORY_LABELS = {
@@ -21,9 +21,7 @@ function summary(item) {
   if (item.category === FIXED_PRODUCT) return "";
   const { ok, options } = validateOptions(item.category, item.options);
   if (!ok) return "";
-  return describeOptions(item.category, options)
-    .map(([label, value]) => (value === "Da" || value === "Ne" || label === "Boja stikera" ? `${label}: ${value.toLowerCase()}` : value))
-    .join(" · ");
+  return optionsLine(describeOptions(item.category, options));
 }
 
 export function EmptyCart() {

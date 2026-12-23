@@ -2,10 +2,10 @@ import Link from "next/link";
 import StickerConfigurator from "@/components/configurators/StickerConfigurator";
 import WallConfigurator from "@/components/configurators/WallConfigurator";
 import { collectionHref, designHref, getCategory, getCollection, getDesigns } from "@/lib/catalog";
-import { ProductIntro, ProductSpec, SPEC } from "./ProductParts";
+import { ProductIntro, ProductSpec, SPEC, stickerSpec } from "./ProductParts";
 import SectionHead from "./SectionHead";
-import { PRICING, priceTeaser, stickerSizePrice } from "@/lib/pricing";
-import { absoluteUrl } from "@/lib/site";
+import { priceTeaser } from "@/lib/pricing";
+import { OPEN_GRAPH, SITE_NAME, absoluteUrl } from "@/lib/site";
 import Breadcrumbs from "./Breadcrumbs";
 import DesignCard from "./DesignCard";
 import JsonLd from "./JsonLd";
@@ -24,33 +24,25 @@ export function designMetadata(design) {
     title,
     description: DESCRIPTIONS[category.slug](design.name),
     alternates: { canonical: href },
-    openGraph: { title: `${title} | PLANETATAPETA`, url: href, images: [{ url: design.src, width: design.width, height: design.height }] },
+    openGraph: { ...OPEN_GRAPH, title: `${title} | PLANETATAPETA`, url: href, images: [{ url: design.src, width: design.width, height: design.height }] },
   };
 }
 
-// Everything is made to order and can always be ordered.
-const IN_STOCK = "https://schema.org/InStock";
-
-/** Accurate offer data only: per-m² unit price or the size price range. */
-function offerFor(category) {
-  if (category === "zidni-stikeri") {
-    const prices = PRICING[category].sizes.map(stickerSizePrice);
-    return {
-      "@type": "AggregateOffer",
-      priceCurrency: "RSD",
-      lowPrice: Math.min(...prices),
-      highPrice: Math.max(...prices),
-      offerCount: prices.length,
-      availability: IN_STOCK,
-    };
-  }
-  const lowest = Math.min(...PRICING[category].materials.map((m) => m.pricePerM2));
+/**
+ * Descriptive data only, no price: the total depends on the size and material the visitor picks,
+ * and a single number here would pass for the price of the product. Without offers, review or
+ * aggregateRating the page is not eligible for Google product rich results; that is intended.
+ */
+function productJsonLd(design, category, href) {
   return {
-    "@type": "Offer",
-    priceCurrency: "RSD",
-    price: lowest,
-    availability: IN_STOCK,
-    priceSpecification: { "@type": "UnitPriceSpecification", price: lowest, priceCurrency: "RSD", unitCode: "MTK", unitText: "m²" },
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: design.name,
+    url: absoluteUrl(href),
+    image: absoluteUrl(design.src),
+    description: DESCRIPTIONS[category.slug](design.name),
+    category: category.label,
+    brand: { "@type": "Brand", name: SITE_NAME },
   };
 }
 
@@ -66,7 +58,7 @@ export default function DesignPage({ design }) {
   const intro = (
     <ProductIntro kicker={collection.label} title={design.name} price={priceTeaser(category.slug)} intro={category.intro} />
   );
-  const aside = <ProductSpec items={SPEC[category.slug]} />;
+  const aside = <ProductSpec items={category.slug === "zidni-stikeri" ? stickerSpec(design) : SPEC[category.slug]} />;
 
   const crumbs = [
     { label: category.label, href: `/${category.slug}` },
@@ -76,18 +68,7 @@ export default function DesignPage({ design }) {
 
   return (
     <>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "Product",
-          name: design.name,
-          image: absoluteUrl(design.src),
-          description: DESCRIPTIONS[category.slug](design.name),
-          category: category.label,
-          brand: { "@type": "Brand", name: "PLANETATAPETA" },
-          offers: { ...offerFor(category.slug), url: absoluteUrl(href) },
-        }}
-      />
+      <JsonLd data={productJsonLd(design, category, href)} />
       <div className="page">
         <Breadcrumbs items={crumbs} />
         <div className="pt-5">

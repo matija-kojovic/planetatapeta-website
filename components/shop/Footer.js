@@ -7,11 +7,11 @@ export default function Footer({ contact }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-[4.5rem] bg-ink text-foot lg:mt-28">
+    <footer className="on-dark mt-[4.5rem] bg-ink text-foot lg:mt-28">
       <div className="page grid gap-9 py-14 md:grid-cols-[minmax(0,5fr)_minmax(0,3fr)_minmax(0,4fr)] md:gap-12 md:pb-[4.5rem] md:pt-20">
         <div>
-          <p className="font-display text-[2rem] uppercase leading-none tracking-[0.06em]">PLANETATAPETA</p>
-          <p className="mt-4 max-w-[36ch] text-foot-2">Foto tapete, zidni stikeri i izrada nalepnica. Štampamo po meri, u Beogradu.</p>
+          <p className="font-display text-[2rem] uppercase [overflow-wrap:anywhere] leading-none tracking-[0.06em]">PLANETATAPETA</p>
+          <p className="mt-4 max-w-[36ch] text-foot-2">Foto tapete i nalepnice po meri i zidni stikeri u tri veličine. Štampamo u Beogradu.</p>
         </div>
 
         <nav aria-label="Proizvodi u podnožju">
@@ -63,7 +63,7 @@ export default function Footer({ contact }) {
       <div className="border-t border-foot/20 text-[0.875rem] text-foot-2">
         <div className="page flex flex-col gap-3 py-[1.375rem] sm:flex-row sm:items-center sm:justify-between">
           <p>© {year} PLANETATAPETA</p>
-          <ul className="flex gap-5">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
             <li>
               <Link href="/politika-privatnosti" className="hover:text-foot">
                 Politika privatnosti

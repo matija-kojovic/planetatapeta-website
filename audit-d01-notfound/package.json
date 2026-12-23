@@ -1,0 +1,7 @@
+{
+  "name": "notfound-prazan-html",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "next build", "start": "next start -p 3211" },
+  "dependencies": { "next": "16.5.2", "react": "19.2.3", "react-dom": "19.2.3" }
+}

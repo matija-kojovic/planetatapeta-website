@@ -41,11 +41,14 @@ const nextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
     // Any local image, with or without the ?v= content version the catalog adds to design images.
     localPatterns: [{ pathname: "/**" }],
-    remotePatterns: [
-      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/images/**" },
-      // Local Supabase (supabase start) during development.
-      ...(isDev ? [{ protocol: "http", hostname: "localhost", port: "54321", pathname: "/storage/v1/object/public/images/**" }] : []),
-    ],
+    // Only our own Supabase project, and only the folders the admin uploads to (lib/designs-admin.js, app/api/upload).
+    remotePatterns: ["designs", "products"].map((folder) => ({
+      protocol: "https",
+      hostname: "krpzvqwwujuwxilnland.supabase.co",
+      port: "",
+      pathname: `/storage/v1/object/public/images/${folder}/**`,
+      search: "",
+    })),
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

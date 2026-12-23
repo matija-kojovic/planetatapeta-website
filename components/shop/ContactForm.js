@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { validateContactMessage } from "@/lib/validation";
 import FormField, { ErrorSummary, Honeypot, RequiredNote } from "./FormField";
 
@@ -14,6 +14,13 @@ export default function ContactForm({ email }) {
   const [honeypot, setHoneypot] = useState("");
   const [state, setState] = useState({ status: "idle" });
   const summaryRef = useRef(null);
+  const successRef = useRef(null);
+  const formRef = useRef(null);
+
+  // The form is gone after sending, so focus moves to the confirmation.
+  useEffect(() => {
+    if (state.status === "success") successRef.current?.focus();
+  }, [state.status]);
 
   const validation = validateContactMessage(values);
   // An empty field left by tabbing past is not an error yet; it becomes one on submit.
@@ -30,9 +37,11 @@ export default function ContactForm({ email }) {
 
   if (state.status === "success") {
     return (
-      <div className="notice notice-ok grid gap-3 p-6" role="status">
-        <p className="font-semibold">Poruka je poslata.</p>
-        <p>Odgovorićemo vam na e-adresu {values.email} u najkraćem roku.</p>
+      <div className="notice notice-ok grid gap-3 p-6">
+        <h3 ref={successRef} tabIndex={-1} aria-describedby="contact-sent" className="font-sans font-semibold tracking-normal outline-none">
+          Poruka je poslata.
+        </h3>
+        <p id="contact-sent">Odgovorićemo vam na e-adresu {values.email} u najkraćem roku.</p>
         <button
           type="button"
           className="justify-self-start font-semibold underline underline-offset-4"
@@ -41,6 +50,7 @@ export default function ContactForm({ email }) {
             setTouched({});
             setSubmitted(false);
             setState({ status: "idle" });
+            requestAnimationFrame(() => formRef.current?.elements[0]?.focus());
           }}
         >
           Pošaljite novu poruku
@@ -51,6 +61,7 @@ export default function ContactForm({ email }) {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (state.status === "sending") return;
     setSubmitted(true);
     if (!validation.ok) {
       requestAnimationFrame(() => summaryRef.current?.focus());
@@ -71,7 +82,7 @@ export default function ContactForm({ email }) {
   };
 
   return (
-    <form className="grid gap-1" onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} className="grid gap-1" onSubmit={handleSubmit} noValidate>
       {submitted && !validation.ok ? <ErrorSummary errors={validation.errors} labels={LABELS} summaryRef={summaryRef} /> : null}
       <div className="mb-3">
         <RequiredNote />
@@ -95,7 +106,8 @@ export default function ContactForm({ email }) {
           .
         </p>
       ) : null}
-      <button type="submit" className="btn btn-primary mt-4 justify-self-start" disabled={state.status === "sending"}>
+      {/* aria-disabled, not disabled: keyboard focus stays here if sending fails. */}
+      <button type="submit" className="btn btn-primary mt-4 justify-self-start" aria-disabled={state.status === "sending" || undefined}>
         {state.status === "sending" ? "Šaljemo…" : "Pošaljite poruku"}
       </button>
     </form>

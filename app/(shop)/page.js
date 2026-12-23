@@ -102,7 +102,7 @@ export default async function HomePage() {
       {/* Category index */}
       <section aria-labelledby="ponuda" className="page">
         <SectionHead id="ponuda" title="Šta štampamo">
-          <p className="max-w-[44ch] text-ink-2">Tri vrste proizvoda, svaki po vašoj meri. Cene su početne i zavise od dimenzija i materijala.</p>
+          <p className="max-w-[44ch] text-ink-2">Tapete i nalepnice štampamo po vašim merama, a zidne stikere u tri veličine. Prikazane su početne cene.</p>
         </SectionHead>
         <ol className="border-t border-ink">
           {CATEGORIES.map((category, index) => (
@@ -115,10 +115,10 @@ export default async function HomePage() {
                 <span className="hidden h-[5.5rem] w-[8.25rem] overflow-hidden bg-board md:block">
                   <CategoryThumb slug={category.slug} />
                 </span>
-                <span>
+                <div>
                   <h3 className="t-title transition-colors group-hover:text-teal">{category.label}</h3>
                   <span className="mt-1 hidden text-[0.9375rem] text-ink-2 md:block">{category.summary}</span>
-                </span>
+                </div>
                 <span className="col-start-3 row-start-1 flex text-teal md:col-start-auto md:row-start-auto md:order-last">
                   <ArrowIcon size={22} />
                 </span>

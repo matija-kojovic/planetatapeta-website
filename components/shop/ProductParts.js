@@ -1,4 +1,5 @@
 // Server-rendered parts of a product page, passed into the configurators (A).
+import { STICKER_COLORS } from "@/lib/colors";
 
 /** Opening of the form column: small label, title, starting price, intro. */
 export function ProductIntro({ kicker, title, price, intro }) {
@@ -26,7 +27,7 @@ export function ProductSpec({ items }) {
   );
 }
 
-/** What each product type is, in three facts (from the shop's own options). */
+/** What each product type is, in three facts (from the shop's own options). Stickers get their third from stickerSpec. */
 export const SPEC = {
   tapete: [
     ["Štampa", "Po meri vašeg zida"],
@@ -36,7 +37,6 @@ export const SPEC = {
   "zidni-stikeri": [
     ["Dimenzije", "Mala, srednja ili velika"],
     ["Folija", "Standardna"],
-    ["Boja", "Jednobojni stikeri u 30 boja"],
   ],
   "izrada-nalepnica": [
     ["Podloga", "Sve vrste podloga"],
@@ -44,3 +44,6 @@ export const SPEC = {
     ["Izrada", "7 ili 2 radna dana"],
   ],
 };
+
+/** Sticker facts; the colour can be chosen for single-colour designs only. */
+export const stickerSpec = (design) => [...SPEC["zidni-stikeri"], ["Boja", design.recolorable ? `Po izboru, ${STICKER_COLORS.length} boja` : "Kao na dizajnu"]];

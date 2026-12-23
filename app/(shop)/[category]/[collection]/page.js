@@ -1,10 +1,13 @@
 import { notFound } from "next/navigation";
 import DesignCard from "@/components/shop/DesignCard";
 import CollectionChips from "@/components/shop/CollectionChips";
+import { notFoundMetadata } from "@/components/shop/NotFoundContent";
 import PageHeader from "@/components/shop/PageHeader";
 import RateTable from "@/components/shop/RateTable";
 import { collectionCover, collectionHref, getCategory, getCollection, getCollections, getDesigns } from "@/lib/catalog";
 import { priceTeaser } from "@/lib/pricing";
+import { metaDescription } from "@/lib/format";
+import { OPEN_GRAPH } from "@/lib/site";
 import { syncStore } from "@/lib/store";
 
 // Serves collection pages (/tapete/cvetne).
@@ -24,15 +27,16 @@ function resolve({ category, collection }) {
 export async function generateMetadata({ params }) {
   await syncStore();
   const match = resolve(await params);
-  if (!match) return {};
+  if (!match) return notFoundMetadata;
   const { category, collection } = match;
   const href = collectionHref(category.slug, collection.slug);
   const cover = collectionCover(category.slug, collection.slug);
   return {
     title: collection.label,
-    description: `${collection.description} ${collection.count} dizajna, štampa po meri. ${category.summary}`.trim().slice(0, 160),
+    description: metaDescription(collection.description, `${collection.count} dizajna, ${category.slug === "tapete" ? "štampa po meri" : "u tri veličine"}.`, category.summary),
     alternates: { canonical: href },
     openGraph: {
+      ...OPEN_GRAPH,
       title: `${collection.label} | PLANETATAPETA`,
       url: href,
       images: cover ? [{ url: cover.src, width: cover.width, height: cover.height }] : ["/opengraph-image.jpg"],
@@ -61,7 +65,7 @@ export default async function CollectionPage({ params }) {
       >
         {/* On small screens the rate table would push the designs below the fold; a one-line price stands in for it. */}
         <p className="tabular mt-4 text-[0.875rem] text-ink-2">
-          {designs.length} dizajna<span className="lg:hidden">, cena {priceTeaser(category.slug)}</span>. Izaberite dizajn da biste uneli mere i videli cenu.
+          {designs.length} dizajna<span className="lg:hidden">, cena {priceTeaser(category.slug)}</span>. {category.slug === "tapete" ? "Izaberite dizajn da biste uneli mere i videli cenu." : "Izaberite dizajn, pa veličinu."}
         </p>
       </PageHeader>
 

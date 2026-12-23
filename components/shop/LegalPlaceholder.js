@@ -21,7 +21,7 @@ export default function LegalPlaceholder({ title, href, sections, contact }) {
           <ol className="grid gap-3 border-t border-line pt-6 text-ink-2">
             {sections.map((section, index) => (
               <li key={section} className="flex gap-4">
-                <span className="tabular w-6 shrink-0 text-gold">{index + 1}.</span>
+                <span className="tabular w-6 shrink-0 text-gold-text">{index + 1}.</span>
                 <span>{section}</span>
               </li>
             ))}
