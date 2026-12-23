@@ -1,17 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { collectionHref } from "@/lib/design-link";
+import { MIN_LOADER_MS, appendGroup, atLeast, nextOffset } from "@/lib/list-loading";
 import { MAX_QUERY, PAGE_SIZE, cleanQuery } from "@/lib/search";
 import CollectionChips from "./CollectionChips";
 import DesignCard from "./DesignCard";
 
 // The list of designs on category and collection pages. The server renders the
 // first group (and every ?strana=N page, as plain links); the browser then adds
-// groups of 24 as the visitor nears the end, and answers the search field.
+// groups of 24 as the visitor nears the end, until the last one, and answers the
+// search field.
 
-const AUTO_GROUPS = 4; // groups added by scrolling; then the visitor asks for more, so the footer can be reached
-const NEAR_END = 900; // px left below the viewport
+const NEAR_END = 900; // px below the viewport at which the next group is requested
 const TYPING_PAUSE = 300;
 
 // Coming back from a design restores the list and the scroll position; opening
@@ -37,6 +38,13 @@ function readSaved() {
   }
 }
 
+/** Cards already shown are not rendered again when a group is added. */
+const Card = memo(DesignCard);
+
+const never = () => () => {};
+/** False in the server HTML and while hydrating, true afterwards. */
+const useInteractive = () => useSyncExternalStore(never, () => true, () => false);
+
 const queryString = ({ q, pod, strana }) => {
   const params = new URLSearchParams();
   if (q) params.set("q", q);
@@ -59,8 +67,9 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
   const request = useRef(null);
   const typing = useRef(null);
   const failed = useRef(null); // the request to repeat after an error
-  const automatic = useRef(0);
   const endRef = useRef(null);
+
+  const interactive = useInteractive();
 
   const base = collection ? collectionHref(category, collection) : `/${category}`;
   const labels = Object.fromEntries(collections.map((c) => [c.slug, c.label]));
@@ -74,12 +83,16 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
     setStatus(next);
   }, []);
 
-  /** Reads one group. A newer request cancels this one, so a late answer is never shown. */
+  /**
+   * Reads one group. A newer request cancels this one and its loader time, so a late answer is never shown.
+   * minimum: the result (or the error) appears no sooner than this many ms after the start.
+   */
   const load = useCallback(
-    async ({ q, pod, offset }, busy, apply) => {
+    async ({ q, pod, offset }, busy, apply, minimum = 0) => {
       request.current?.abort();
       const controller = new AbortController();
       request.current = controller;
+      const start = performance.now();
       mark(busy);
       try {
         const params = new URLSearchParams({ vrsta: category, od: String(offset) });
@@ -89,27 +102,24 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
         const response = await fetch(`/api/catalog?${params}`, { signal: controller.signal });
         if (!response.ok) throw new Error(String(response.status));
         const data = await response.json();
-        if (request.current !== controller) return;
+        await atLeast(minimum, start, controller.signal);
         apply(data);
         mark("idle");
       } catch {
-        if (controller.signal.aborted || request.current !== controller) return;
-        failed.current = [{ q, pod, offset }, busy, apply];
+        await atLeast(minimum, start, controller.signal).catch(() => {});
+        if (controller.signal.aborted) return;
+        failed.current = [{ q, pod, offset }, busy, apply, minimum];
         mark("error");
       }
     },
     [category, collection, mark],
   );
 
+  /** The next group, one at a time: while one is loading or has failed, nothing else is requested. */
   const loadMore = useCallback(() => {
     const now = latest.current;
     if (!now.more || statusRef.current !== "idle") return;
-    // Positions are counted on the server, so designs dropped here as repeats still move the offset.
-    const offset = now.next ?? now.offset + now.items.length;
-    load({ q: now.q, pod: now.pod, offset }, "loading", (data) => {
-      const seen = new Set(now.items.map((d) => d.id));
-      show({ ...now, items: [...now.items, ...data.items.filter((d) => !seen.has(d.id))], total: data.total, more: data.more, next: offset + PAGE_SIZE });
-    });
+    load({ q: now.q, pod: now.pod, offset: nextOffset(now) }, "loading", (data) => show(appendGroup(now, data)), MIN_LOADER_MS);
   }, [load, show]);
 
   /** A new search or subcategory: the list starts over and the address follows. */
@@ -117,10 +127,7 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
     (q, pod) => {
       clearTimeout(typing.current);
       window.history.replaceState(null, "", `${window.location.pathname}${queryString({ q, pod })}`);
-      load({ q, pod, offset: 0 }, "searching", (data) => {
-        automatic.current = 0;
-        show({ ...data, offset: 0, q, pod });
-      });
+      load({ q, pod, offset: 0 }, "searching", (data) => show({ ...data, offset: 0, q, pod }));
     },
     [load, show],
   );
@@ -142,7 +149,6 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
     const q = cleanQuery(params.get("q"));
     const pod = params.get("pod") || "";
     if (saved?.list?.items?.length) {
-      automatic.current = saved.automatic || 0;
       // The saved list exists only in this browser, so it replaces the server's list after hydration.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       show(saved.list);
@@ -160,7 +166,7 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
 
   const save = useCallback(() => {
     try {
-      sessionStorage.setItem(storageKey(), JSON.stringify({ list: latest.current, automatic: automatic.current, y: window.scrollY }));
+      sessionStorage.setItem(storageKey(), JSON.stringify({ list: latest.current, y: window.scrollY }));
     } catch {
       // Storage full or blocked: "back" then shows the first group.
     }
@@ -170,28 +176,26 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
     return () => window.removeEventListener("pagehide", save);
   }, [save]);
 
-  // Checked on scroll, on resize and after every added group: a group shorter than the screen leads to the next one.
+  // A new observer after every change always reports the current position first, so a list
+  // shorter than the screen goes on to the next group. None while loading, after an error or at the end.
   useEffect(() => {
-    const check = () => {
-      const end = endRef.current?.getBoundingClientRect();
-      if (!end || automatic.current >= AUTO_GROUPS || !latest.current.more || statusRef.current !== "idle") return;
-      if (end.top - window.innerHeight > NEAR_END) return;
-      automatic.current += 1;
-      loadMore();
-    };
-    check();
-    window.addEventListener("scroll", check, { passive: true });
-    window.addEventListener("resize", check);
-    return () => {
-      window.removeEventListener("scroll", check);
-      window.removeEventListener("resize", check);
-    };
+    if (!list.more || status !== "idle") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.at(-1).isIntersecting) loadMore();
+      },
+      { rootMargin: `0px 0px ${NEAR_END}px 0px` },
+    );
+    observer.observe(endRef.current);
+    return () => observer.disconnect();
   }, [list, status, loadMore]);
 
   const { items, total, more, q, pod, offset } = list;
-  const shownTo = Math.min(total, list.next ?? offset + items.length);
+  const shownTo = Math.min(total, nextOffset(list));
   const page = Math.floor(offset / PAGE_SIZE) + 1;
-  const nextPage = Math.floor((list.next ?? offset + PAGE_SIZE) / PAGE_SIZE) + 1;
+  const nextPage = Math.floor(nextOffset(list) / PAGE_SIZE) + 1;
+  const announcement =
+    status === "searching" ? "Pretraživanje…" : status === "loading" ? "Učitavanje…" : status === "error" ? "" : list.added ? `Učitano još: ${list.added}. Prikazano ${shownTo} od ${total}.` : q || pod ? `Pronađeno: ${total}.` : "";
   const plain = (event) => event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 
   const pickSubcollection = (event, chip) => {
@@ -242,8 +246,11 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
         {pod ? <input type="hidden" name="pod" value={pod} /> : null}
       </form>
 
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
       <section aria-label="Dizajni" aria-busy={status === "searching" || status === "loading"} className="page pt-6">
-        <p role="status" className="min-h-6 text-[0.875rem] text-ink-2">
+        <p className="min-h-6 text-[0.875rem] text-ink-2">
           {status === "searching" ? "Pretraživanje…" : total === 0 ? "" : `Prikazano ${offset ? `${offset + 1}–${shownTo}` : shownTo} od ${total}`}
         </p>
         {offset > 0 ? (
@@ -261,7 +268,7 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
           >
             {items.map((design, index) => (
               <li key={design.id}>
-                <DesignCard design={design} meta={collection ? null : labels[design.collection]} price={price} priority={index < 4 && offset === 0} headingLevel="h2" />
+                <Card design={design} meta={collection ? null : labels[design.collection]} price={price} priority={index < 4 && offset === 0} headingLevel="h2" />
               </li>
             ))}
           </ul>
@@ -283,7 +290,7 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
           </div>
         ) : null}
 
-        <div ref={endRef} className="mt-10 flex min-h-12 flex-wrap items-center justify-center gap-4 text-center">
+        <div ref={endRef} className="mt-10 flex min-h-14 flex-wrap items-center justify-center gap-4 text-center">
           {status === "error" ? (
             <>
               <p role="alert" className="notice notice-error">
@@ -293,22 +300,19 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
                 Pokušaj ponovo
               </button>
             </>
-          ) : more && status !== "searching" ? (
-            // A real link, so the next designs can be reached without JavaScript and by search engines.
-            <a
-              className="btn btn-secondary"
-              href={`${base}${queryString({ q, pod, strana: nextPage })}`}
-              aria-disabled={status === "loading" || undefined}
-              onClick={(event) => {
-                if (plain(event)) return;
-                event.preventDefault();
-                loadMore();
-              }}
-            >
-              {status === "loading" ? "Učitavanje…" : "Učitaj još"}
+          ) : status === "loading" ? (
+            <p className="flex items-center gap-2.5 text-[0.875rem] text-ink-2" data-loader aria-hidden="true">
+              <span className="loader" />
+              Učitavanje…
+            </p>
+          ) : items.length && !more && status === "idle" ? (
+            <p className="text-[0.875rem] text-ink-2">Prikazani su svi motivi{q ? ` za „${q}”` : ""}.</p>
+          ) : null}
+          {/* For search engines and visitors without JavaScript; the interactive list loads by itself. */}
+          {more ? (
+            <a className="link" hidden={interactive} href={`${base}${queryString({ q, pod, strana: nextPage })}`}>
+              Sledeća strana
             </a>
-          ) : items.length && status === "idle" ? (
-            <p className="text-[0.875rem] text-ink-2">To su svi dizajni{q ? ` za „${q}”` : ""}.</p>
           ) : null}
         </div>
       </section>
