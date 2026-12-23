@@ -77,7 +77,7 @@ for (const source of SOURCES) {
 // Single-colour stickers ("boja po izboru") form their own collection, numbered
 // in folder order (dečiji first). Same grouping as in Supabase; their ids keep
 // the original address, which redirects to the new one.
-const COLOUR_COLLECTION = { category: "zidni-stikeri", collection: "u-boji", label: "Stikeri u boji po izboru", singular: "Stiker u boji", slugBase: "stiker-u-boji" };
+const COLOUR_COLLECTION = { category: "zidni-stikeri", collection: "u-boji", label: "Stikeri — boja po izboru", singular: "Stiker u boji", slugBase: "stiker-u-boji" };
 designs
   .filter((d) => d.category === COLOUR_COLLECTION.category && d.recolorable)
   .forEach((d, i) => {

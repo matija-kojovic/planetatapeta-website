@@ -7,6 +7,7 @@ import DesignEditor from "./DesignEditor";
 import { DesignThumb, hasWarnings, warningSummary } from "./DesignWarnings";
 import NewDesign from "./NewDesign";
 import { send } from "./send";
+import { splitTheme, subsOf, themeLabels, themesOf } from "./themes";
 
 // Admin: the list of designs. Filters and the page number are in the address and
 // the server answers with 24 designs and exact counts. A selection is a set of
@@ -68,6 +69,8 @@ export default function DesignsManager({ categories, filter, result, pageSize })
   const pages = Math.max(1, Math.ceil(filtered / pageSize));
   const category = categories.find((c) => c.slug === filter.category);
   const collection = category?.collections.find((c) => c.slug === filter.collection);
+  const { theme, sub } = splitTheme(collection, filter.subcollection);
+  const subs = subsOf(collection, theme);
   const allOnPage = items.length > 0 && items.every((d) => selected.has(d.id));
   const refresh = () => startLoading(() => router.refresh());
 
@@ -183,7 +186,7 @@ export default function DesignsManager({ categories, filter, result, pageSize })
           Novi motiv
         </button>
         <Link href="/admin/designs/kategorije" className="btn btn-secondary">
-          Kategorije i potkategorije
+          Kolekcije, teme i potkategorije
         </Link>
       </div>
       {adding ? <NewDesign categories={categories} initial={filter} onAdded={refresh} onClose={() => setAdding(false)} /> : null}
@@ -201,8 +204,9 @@ export default function DesignsManager({ categories, filter, result, pageSize })
           <input id="dizajni-q" type="search" className="input" value={query} onChange={type} maxLength={80} placeholder="naziv, tag ili oznaka (stk-0001)" autoComplete="off" />
         </label>
         <Filter id="vrsta" label="Vrsta" value={filter.category} onChange={(v) => apply({ category: v, collection: "", subcollection: "" })} options={[["", "Sve vrste"], ...categories.map((c) => [c.slug, c.label])]} />
-        <Filter id="kategorija" label="Kategorija" value={filter.collection} disabled={!category} onChange={(v) => apply({ collection: v, subcollection: "" })} options={[["", category ? "Sve kategorije" : "Prvo izaberite vrstu"], ...(category?.collections || []).map((c) => [c.slug, c.label])]} />
-        <Filter id="potkategorija" label="Potkategorija" value={filter.subcollection} disabled={!collection?.subcollections.length} onChange={(v) => apply({ subcollection: v })} options={[["", "Sve potkategorije"], ...(collection?.subcollections || []).map((s) => [s.slug, s.label])]} />
+        <Filter id="kategorija" label="Glavna kolekcija" value={filter.collection} disabled={!category} onChange={(v) => apply({ collection: v, subcollection: "" })} options={[["", category ? "Sve kolekcije" : "Prvo izaberite vrstu"], ...(category?.collections || []).map((c) => [c.slug, c.label])]} />
+        <Filter id="tema" label="Tema" value={theme} disabled={!themesOf(collection).length} onChange={(v) => apply({ subcollection: v })} options={[["", collection ? "Sve teme" : "Prvo izaberite kolekciju"], ...themesOf(collection).map((s) => [s.slug, s.label])]} />
+        <Filter id="potkategorija" label="Potkategorija" value={sub} disabled={!subs.length} onChange={(v) => apply({ subcollection: v || theme })} options={[["", theme || !collection ? "Sve potkategorije" : "Prvo izaberite temu"], ...subs.map((s) => [s.slug, s.label])]} />
         <Filter id="status" label="Aktivnost" value={filter.status} onChange={(v) => apply({ status: v })} options={STATUSES} />
         <Filter id="upozorenja" label="Upozorenja" value={filter.warnings} onChange={(v) => apply({ warnings: v })} options={WARNINGS} />
       </form>
@@ -303,7 +307,6 @@ function Filter({ id, label, value, onChange, options, disabled }) {
 function Row({ design, categories, selected, disabled, onToggle, onEdit, onActive, onArchive, onDelete, onMove }) {
   const category = categories.find((c) => c.slug === design.category);
   const collection = category?.collections.find((c) => c.slug === design.collection);
-  const sub = collection?.subcollections.find((s) => s.slug === design.subcollection);
   const archived = Boolean(design.archived_at);
   const small = "btn btn-quiet min-h-10 px-2 text-[0.875rem]";
   return (
@@ -317,7 +320,7 @@ function Row({ design, categories, selected, disabled, onToggle, onEdit, onActiv
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="font-semibold leading-tight">{design.name}</p>
         <p className="text-[0.84375rem] text-ink-2">
-          {[category?.label, collection?.label, sub?.label].filter(Boolean).join(" / ")}
+          {[category?.label, collection?.label, ...themeLabels(collection, design.subcollection)].filter(Boolean).join(" / ")}
           {design.source ? ` · ${design.source.id}` : ""}
         </p>
         <p className="text-[0.84375rem]">
@@ -350,10 +353,10 @@ function Row({ design, categories, selected, disabled, onToggle, onEdit, onActiv
           )}
           {!archived ? (
             <>
-              <button type="button" className={small} disabled={disabled} onClick={() => onMove(-1)} aria-label={`Pomeri „${design.name}” ranije u kategoriji`} title="Ranije u kategoriji">
+              <button type="button" className={small} disabled={disabled} onClick={() => onMove(-1)} aria-label={`Pomeri „${design.name}” ranije u kolekciji`} title="Ranije u kolekciji">
                 ↑
               </button>
-              <button type="button" className={small} disabled={disabled} onClick={() => onMove(1)} aria-label={`Pomeri „${design.name}” kasnije u kategoriji`} title="Kasnije u kategoriji">
+              <button type="button" className={small} disabled={disabled} onClick={() => onMove(1)} aria-label={`Pomeri „${design.name}” kasnije u kolekciji`} title="Kasnije u kolekciji">
                 ↓
               </button>
               <button type="button" className={small} disabled={disabled} onClick={() => onArchive(true)}>

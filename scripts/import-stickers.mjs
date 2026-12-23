@@ -32,6 +32,7 @@ const { values: args } = parseArgs({
 });
 
 const CATEGORY = "zidni-stikeri";
+const COLLECTION = "u-boji"; // „Stikeri — boja po izboru”
 const BUCKET = "images";
 const GROUP = 8; // pictures prepared and uploaded at the same time
 
@@ -125,7 +126,7 @@ async function run() {
 
   const record = readRecord(args.batch);
   if (record.project !== new URL(SUPABASE_URL).host) fail(`Zapis ${args.batch} pripada drugoj bazi (${record.project}).`);
-  if (!dry) await ensureCollections(motifs);
+  if (!dry) await ensureThemes(motifs);
   const totals = { izabrano: chosen.length, uvezeno: 0, preskoceno: 0, neuspelo: 0, bojaPoIzboru: 0, izuzeci: 0, bajtova: 0 };
   const note = (motif, entry) => {
     record.items[motif.id] = { ...record.items[motif.id], ...entry, at: new Date().toISOString() };
@@ -213,27 +214,23 @@ async function run() {
   if (totals.neuspelo) process.exitCode = 2;
 }
 
-/** Creates the catalogue's collections and subcategories that do not exist yet. Existing ones are left as they are. */
-async function ensureCollections(motifs) {
-  const existing = unwrap(await db.from("collections").select("slug, label, sort").eq("category", CATEGORY), "read collections");
-  const all = unwrap(await db.from("collections").select("sort"), "read collections");
-  let sort = Math.max(0, ...all.map((c) => c.sort));
-  const subs = await readAll(() => db.from("subcollections").select("collection, slug").eq("category", CATEGORY).order("collection").order("slug"), "read subcategories");
+/** The catalogue's kategorija is a theme of the "boja po izboru" collection and its potkategorija a subcategory. Missing ones are created, existing ones left as they are. */
+async function ensureThemes(motifs) {
+  const existing = await readAll(() => db.from("subcollections").select("slug, parent, sort").eq("category", CATEGORY).eq("collection", COLLECTION).order("slug"), "read themes");
   const groups = new Map();
   for (const m of motifs) {
     if (!groups.has(m.kategorija)) groups.set(m.kategorija, new Set());
     groups.get(m.kategorija).add(m.potkategorija);
   }
-  for (const [label, subLabels] of groups) {
-    const slug = slugify(label);
-    if (!existing.some((c) => c.slug === slug)) {
-      const description = `Jednobojni zidni stikeri: ${label.toLocaleLowerCase("sr")}. Boju folije birate sami.`;
-      unwrap(await db.from("collections").insert({ category: CATEGORY, slug, label, singular: "Stiker", description, sort: ++sort }), `create ${label}`);
-    }
-    const missing = [...subLabels].sort((a, b) => a.localeCompare(b, "sr")).map((l, i) => ({ category: CATEGORY, collection: slug, slug: slugify(l), label: l, sort: i + 1 }));
-    const rows = missing.filter((s) => !subs.some((x) => x.collection === slug && x.slug === s.slug));
-    if (rows.length) unwrap(await db.from("subcollections").insert(rows), `create subcategories of ${label}`);
-  }
+  const add = async (labels, parent) => {
+    let sort = Math.max(0, ...existing.filter((s) => s.parent === parent).map((s) => s.sort));
+    const rows = labels.filter((l) => !existing.some((s) => s.slug === slugify(l))).map((l) => ({ category: CATEGORY, collection: COLLECTION, slug: slugify(l), label: l, parent, sort: ++sort }));
+    if (!rows.length) return;
+    unwrap(await db.from("subcollections").insert(rows), `create themes ${labels.join(", ")}`);
+    existing.push(...rows);
+  };
+  await add([...groups.keys()], null);
+  for (const [label, subLabels] of groups) await add([...subLabels].sort((a, b) => a.localeCompare(b, "sr")), slugify(label));
 }
 
 function rowOf(motif, image, files) {
@@ -241,7 +238,7 @@ function rowOf(motif, image, files) {
   return {
     p: {
       category: CATEGORY,
-      collection: slugify(motif.kategorija),
+      collection: COLLECTION,
       subcollection: slugify(motif.potkategorija),
       slug: slugify(motif.naziv),
       name: motif.naziv,

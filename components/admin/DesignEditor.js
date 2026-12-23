@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import DesignWarnings, { DesignThumb } from "./DesignWarnings";
 import { send, shrink } from "./send";
+import { splitTheme, subsOf, themesOf } from "./themes";
 
 const fromDesign = (d) => ({
   name: d.name,
@@ -29,6 +30,9 @@ export default function DesignEditor({ design: opened, category, onSaved, onClos
   }, []);
 
   const collection = category.collections.find((c) => c.slug === values.collection);
+  const { theme, sub } = splitTheme(collection, values.subcollection);
+  const subs = subsOf(collection, theme);
+  const setSubcollection = (subcollection) => setValues((v) => ({ ...v, subcollection }));
   const set = (field) => (event) => setValues((v) => ({ ...v, [field]: event.target.type === "checkbox" ? event.target.checked : event.target.value }));
   const stickers = category.slug === "zidni-stikeri";
 
@@ -101,8 +105,8 @@ export default function DesignEditor({ design: opened, category, onSaved, onClos
         <form onSubmit={save} className="grid content-start gap-4">
           <Text id={`${id}-name`} label="Naziv" value={values.name} onChange={set("name")} maxLength={120} required />
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="field" htmlFor={`${id}-collection`}>
-              <span className="label">Kategorija</span>
+            <label className="field sm:col-span-2" htmlFor={`${id}-collection`}>
+              <span className="label">Glavna kolekcija</span>
               <select id={`${id}-collection`} className="input" value={values.collection} onChange={(e) => setValues((v) => ({ ...v, collection: e.target.value, subcollection: "" }))}>
                 {category.collections.map((c) => (
                   <option key={c.slug} value={c.slug}>
@@ -111,11 +115,22 @@ export default function DesignEditor({ design: opened, category, onSaved, onClos
                 ))}
               </select>
             </label>
+            <label className="field" htmlFor={`${id}-theme`}>
+              <span className="label">Tema</span>
+              <select id={`${id}-theme`} className="input" value={theme} onChange={(e) => setSubcollection(e.target.value)} disabled={!themesOf(collection).length}>
+                <option value="">Bez teme</option>
+                {themesOf(collection).map((s) => (
+                  <option key={s.slug} value={s.slug}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
             <label className="field" htmlFor={`${id}-sub`}>
               <span className="label">Potkategorija</span>
-              <select id={`${id}-sub`} className="input" value={values.subcollection} onChange={set("subcollection")} disabled={!collection?.subcollections.length}>
+              <select id={`${id}-sub`} className="input" value={sub} onChange={(e) => setSubcollection(e.target.value || theme)} disabled={!subs.length}>
                 <option value="">Bez potkategorije</option>
-                {collection?.subcollections.map((s) => (
+                {subs.map((s) => (
                   <option key={s.slug} value={s.slug}>
                     {s.label}
                   </option>

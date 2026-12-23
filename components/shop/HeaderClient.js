@@ -13,7 +13,7 @@ import { phoneDigits } from "@/lib/site";
 const isCurrent = (pathname, href) => pathname === href || pathname.startsWith(`${href}/`);
 const OPEN_SEARCH = "planetatapeta:search";
 
-/** Centred uppercase category row under the masthead (desktop). The current page is underlined, never bolder, so nothing shifts. */
+/** Centred uppercase category row under the masthead (desktop). Hover is a light underline, the current page a green one; never bolder, so nothing shifts. */
 export function DesktopNav({ items }) {
   const pathname = usePathname();
   return (
@@ -24,7 +24,7 @@ export function DesktopNav({ items }) {
             <Link
               href={item.href}
               aria-current={isCurrent(pathname, item.href) ? "page" : undefined}
-              className="-mb-px flex min-h-[3.125rem] items-center border-b-2 border-transparent text-[0.8125rem] font-medium uppercase tracking-[0.12em] no-underline transition-colors hover:border-teal aria-[current=page]:border-teal"
+              className="-mb-px flex min-h-[3.125rem] items-center border-b-2 border-transparent text-[0.8125rem] font-medium uppercase tracking-[0.12em] no-underline transition-colors hover:border-sage hover:text-teal aria-[current=page]:border-teal aria-[current=page]:text-teal"
             >
               {item.navLabel}
             </Link>
@@ -98,9 +98,9 @@ export function MobileMenu({ items, phone }) {
             </button>
           </div>
 
-          <button type="button" onClick={search} className="flex min-h-[3.625rem] items-center gap-3 border-b border-line px-5 text-left text-ink-2">
-            <SearchIcon size={18} />
-            Pretraga
+          <button type="button" onClick={search} className="search-trigger m-5 flex !w-auto !max-w-none">
+            <SearchIcon size={20} className="shrink-0" />
+            Pretražite sajt
           </button>
 
           <nav aria-label="Glavna navigacija">
@@ -142,6 +142,7 @@ export function SearchDialog({ index }) {
   const [query, setQuery] = useState("");
   const [found, setFound] = useState({ q: "", items: [], total: 0 }); // failed: true when the server did not answer
   const [attempt, setAttempt] = useState(0);
+  const [opened, setOpened] = useState(false);
   const pathname = usePathname();
 
   const q = cleanQuery(query);
@@ -180,6 +181,7 @@ export function SearchDialog({ index }) {
 
   const open = () => {
     dialogRef.current?.showModal();
+    setOpened(true);
     requestAnimationFrame(() => inputRef.current?.focus());
   };
   const close = () => dialogRef.current?.close();
@@ -194,14 +196,15 @@ export function SearchDialog({ index }) {
 
   return (
     <>
-      <button type="button" onClick={open} className="hidden min-h-11 items-center gap-2 text-[0.875rem] hover:text-teal lg:flex" aria-haspopup="dialog">
-        <SearchIcon size={18} />
-        Pretraga
+      <button type="button" onClick={open} className="search-trigger hidden lg:flex" aria-haspopup="dialog" aria-expanded={opened}>
+        <SearchIcon size={20} className="shrink-0" />
+        Pretražite sajt
       </button>
 
       <dialog
         ref={dialogRef}
         aria-label="Pretraga"
+        onClose={() => setOpened(false)}
         className="m-0 mx-auto mt-0 max-h-dvh w-full max-w-none bg-paper p-0 lg:mt-16 lg:max-h-[80dvh] lg:max-w-[46rem] lg:border lg:border-line"
         onClick={(event) => event.target === dialogRef.current && close()}
       >
@@ -219,7 +222,7 @@ export function SearchDialog({ index }) {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Pretražite dizajne i proizvode"
               autoComplete="off"
-              className="min-h-11 min-w-0 flex-1 bg-transparent text-[1.0625rem] outline-none placeholder:text-ink-2"
+              className="min-h-12 min-w-0 flex-1 bg-transparent text-[1.0625rem] outline-none placeholder:text-ink-2"
             />
             <button type="button" onClick={close} className="-mr-3 grid min-h-11 min-w-11 place-items-center" aria-label="Zatvori pretragu">
               <CloseIcon size={22} />

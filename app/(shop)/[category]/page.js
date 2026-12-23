@@ -16,7 +16,7 @@ import { priceTeaser } from "@/lib/pricing";
 import { OPEN_GRAPH, absoluteUrl } from "@/lib/site";
 import { syncStore } from "@/lib/store";
 
-// Rendered per request: the search, subcategory and page number are in the address.
+// Rendered per request: the search and page number are in the address.
 // The data behind it is cached (lib/store.js, lib/designs.js).
 
 export async function generateMetadata({ params, searchParams }) {
@@ -78,7 +78,7 @@ export default async function CategoryPage({ params, searchParams }) {
             <p className="tabular mt-4 text-[0.875rem] text-ink-2 lg:hidden">Cena {priceTeaser(category.slug)}.</p>
           </PageHeader>
           <DesignBrowser
-            key={`${list.q}|${list.pod}|${list.offset}`}
+            key={`${list.q}|${list.offset}`}
             category={category.slug}
             categoryLabel={category.label}
             collections={getCollections(category.slug).map(({ slug, label }) => ({ slug, label }))}
