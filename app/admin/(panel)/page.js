@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { allDesigns } from "@/lib/catalog";
 import { getOrders, getProducts } from "@/lib/db";
+import { CATEGORIES, getCollections } from "@/lib/catalog";
 import { formatDateTime, formatRSD } from "@/lib/format";
 import { priceSummary } from "@/lib/order-summary";
 import { syncStore } from "@/lib/store";
@@ -10,13 +10,14 @@ export const metadata = { title: "Pregled" };
 export default async function AdminDashboard() {
   await syncStore({ fresh: true });
   const orders = await getOrders();
+  const activeDesigns = CATEGORIES.flatMap((c) => getCollections(c.slug)).reduce((sum, c) => sum + c.count, 0);
   const open = orders.filter((o) => o.status === "U obradi");
   const revenue = orders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
   const stats = [
     ["Porudžbine ukupno", orders.length],
     ["Čekaju obradu", open.length],
     ["Vrednost svih porudžbina", formatRSD(revenue)],
-    ["Dizajna i proizvoda", allDesigns().length + getProducts().length],
+    ["Aktivnih dizajna i proizvoda", activeDesigns + getProducts().length],
   ];
 
   return (

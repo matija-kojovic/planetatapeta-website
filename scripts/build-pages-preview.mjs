@@ -81,7 +81,8 @@ fs.writeFileSync(
   path.join(DIR, "preview-api.js"),
   `"use client";
 
-import { getCategory, getDesign } from "@/lib/catalog";
+import { getCategory, getJsonDesign as getDesign, searchJsonDesigns } from "@/lib/catalog";
+import { PAGE_SIZE, searchWords } from "@/lib/search";
 import { STICKER_CATEGORY, confirmationKey, priceSummary, stickerInstallationService } from "@/lib/order-summary";
 import { CART_QUANTITY, PRICING, calculatePrice, describeOptions, validateOptions } from "@/lib/pricing";
 
@@ -126,6 +127,12 @@ if (typeof window !== "undefined" && !window.__previewApi) {
       if (!q.ok) return json({ error: q.errors[0].message }, 400);
       return json({ order: { id: "PREGLED-" + Math.floor(100000 + Math.random() * 900000), total: q.total, summary: q.summary, createdAt: new Date().toISOString() } }, 201);
     }
+    if (url.endsWith("/api/catalog")) {
+      const p = new URL(typeof input === "string" ? input : input.url, location.href).searchParams;
+      const offset = Number(p.get("od")) || 0;
+      const { items, total } = searchJsonDesigns({ category: p.get("vrsta"), collection: p.get("kolekcija"), words: searchWords(p.get("q")), offset, limit: PAGE_SIZE });
+      return json({ items, total, more: offset + items.length < total });
+    }
     if (url.endsWith("/api/contact")) return json({ ok: true });
     return realFetch(input, init);
   };
@@ -138,6 +145,20 @@ export default function PreviewApi() {
 );
 edit("app/layout.js", 'import "./globals.css";', 'import PreviewApi from "@/preview-api";\nimport "./globals.css";');
 edit("app/layout.js", "<body>", "<body>\n        <PreviewApi />");
+
+// Pages has no query parameters on the server: lists start with the first group, and the browser loads the rest.
+for (const [file, params] of [
+  ["app/(shop)/[category]/page.js", "ALL.map((c) => ({ category: c.slug }))"],
+  ["app/(shop)/[category]/[collection]/page.js", "ALL.flatMap((c) => collectionsOf(c.slug).map((col) => ({ category: c.slug, collection: col.slug })))"],
+]) {
+  const p = path.join(DIR, file);
+  const text = fs.readFileSync(p, "utf-8").replaceAll("await searchParams", "{}");
+  fs.writeFileSync(p, `import { CATEGORIES as ALL, getCollections as collectionsOf } from "@/lib/catalog";\n${text}\nexport const generateStaticParams = async () => ${params};\n`);
+}
+
+// The live site builds the other design pages on their first visit; here all of them must exist.
+edit("app/(shop)/[category]/[collection]/[design]/page.js", "(await featuredDesigns())", "JSON_DESIGNS");
+edit("app/(shop)/[category]/[collection]/[design]/page.js", "import { getCollection }", "import { JSON_DESIGNS, getCollection }");
 
 // 4. Keep the preview out of search engines and say what does not work.
 edit("app/layout.js", "formatDetection: { telephone: false },", "formatDetection: { telephone: false },\n    robots: { index: false, follow: false },");

@@ -4,7 +4,7 @@ import Link from "next/link";
 import CartThumb from "./CartThumb";
 import { EditIcon } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
-import { FIXED_PRODUCT, useCart } from "@/components/CartProvider";
+import { toPayload, useCart } from "@/components/CartProvider";
 import { Toggle } from "@/components/configurators/fields";
 import { formatRSD } from "@/lib/format";
 import { optionsLine } from "@/lib/pricing";
@@ -41,14 +41,6 @@ function placeQuestion(place, town) {
   if (place === "van-beograda" && belgrade) return "Ako je ugradnja u Beogradu, izaberite „Beograd“.";
   return "";
 }
-
-/** Only what the server needs to rebuild and price each line. */
-const toPayload = (items) =>
-  items.map((item) =>
-    item.category === FIXED_PRODUCT
-      ? { category: FIXED_PRODUCT, productId: item.productId, quantity: item.quantity }
-      : { category: item.category, designId: item.designId, options: item.options, quantity: item.quantity }
-  );
 
 function OrderSummary({ quote, items }) {
   if (quote.status === "loading") {
@@ -151,7 +143,11 @@ export default function Checkout({ contactEmail }) {
       .then((res) => res.json())
       .then((data) => {
         if (data.ok) setQuote({ ...data, status: "ready" });
-        else setQuote({ status: "error", message: data.errors?.[0]?.message || data.error || "Korpa sadrži neispravne stavke." });
+        else {
+          const gone = (data.errors || []).filter((e) => e.code === "unavailable").map((e) => items[e.index]?.name).filter(Boolean);
+          const message = gone.length ? `Više nije dostupno: ${gone.join(", ")}. Uklonite iz korpe da biste nastavili; ostale stavke ostaju sačuvane.` : data.errors?.[0]?.message || data.error;
+          setQuote({ status: "error", message: message || "Korpa sadrži neispravne stavke." });
+        }
       })
       .catch((error) => {
         if (error.name !== "AbortError") setQuote({ status: "error", message: "Pregled porudžbine nije učitan. Proverite vezu i osvežite stranicu." });

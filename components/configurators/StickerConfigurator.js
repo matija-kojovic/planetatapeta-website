@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { DEFAULT_STICKER_COLOR, DEFAULT_WALL_COLOR, WALL_COLORS } from "@/lib/colors";
+import { isPrepared } from "@/lib/design-link";
 import { formatRSD } from "@/lib/format";
 import StickerInstallation, { AlreadyInCartNote, useProductInstallation } from "@/components/shop/StickerInstallation";
 import { PRICING, calculatePrice, configurationKey, stickerSize, validateOptions } from "@/lib/pricing";
@@ -40,7 +41,8 @@ function TintFilter({ hex }) {
 
 // Wall stickers: one of three fixed sizes on standard foil; single-colour designs can be printed in any foil colour.
 // The wall colour only changes the preview.
-export default function StickerConfigurator({ design, href, intro, aside }) {
+// preview: the admin looks at a design; nothing can be added to a cart.
+export default function StickerConfigurator({ design, href, intro, aside, preview = false }) {
   const rules = PRICING[CATEGORY];
   const { addItem } = useCart();
   const recolorable = Boolean(design.recolorable);
@@ -80,6 +82,7 @@ export default function StickerConfigurator({ design, href, intro, aside }) {
                 alt=""
                 fill
                 sizes="(min-width: 1024px) 54vw, 92vw"
+                unoptimized={isPrepared(d.src)}
                 // Single-colour designs are recoloured; the others are multiplied onto the wall so their white background disappears.
                 className={`object-contain p-[4%] ${recolorable ? "" : "mix-blend-multiply"}`}
                 style={recolorable ? { filter: `url(#${FILTER_ID})` } : undefined}
@@ -117,15 +120,19 @@ export default function StickerConfigurator({ design, href, intro, aside }) {
         hint="Samo za pregled, da vidite kako stiker izgleda na vašem zidu."
       />
 
-      <Step n={recolorable ? 4 : 3} legend="Ugradnja">
-        <StickerInstallation {...installation.choice} />
-      </Step>
+      {preview ? null : (
+        <Step n={recolorable ? 4 : 3} legend="Ugradnja">
+          <StickerInstallation {...installation.choice} />
+        </Step>
+      )}
 
       <div>
         <PriceBreakdown price={price} />
-        <AlreadyInCartNote show={installation.alreadyInCart} />
+        <AlreadyInCartNote show={!preview && installation.alreadyInCart} />
       </div>
-      <AddToCartBar price={price} onAdd={handleAdd} item={configurationKey(CATEGORY, design.id, options)} totalLabel={installation.totalLabel} totalSuffix={installation.totalSuffix} />
+      {preview ? null : (
+        <AddToCartBar price={price} onAdd={handleAdd} item={configurationKey(CATEGORY, design.id, options)} totalLabel={installation.totalLabel} totalSuffix={installation.totalSuffix} />
+      )}
     </ConfiguratorLayout>
   );
 }

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRef } from "react";
 import { FittedElevation } from "@/components/shop/Dimension";
 import { CloseIcon, ExpandIcon } from "@/components/icons";
+import { isPrepared } from "@/lib/design-link";
 
 const clampRatio = (w, h) => {
   if (!(w > 0 && h > 0)) return 1;
@@ -52,6 +53,7 @@ export default function DesignStage({ design, width, height, caption, renderPrev
             width={design.width}
             height={design.height}
             sizes="94vw"
+            unoptimized={isPrepared(design.src)}
             className="max-h-[calc(94dvh-5rem)] w-auto object-contain"
           />
         </div>

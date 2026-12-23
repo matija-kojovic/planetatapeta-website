@@ -1,7 +1,10 @@
 import Link from "next/link";
 import StickerConfigurator from "@/components/configurators/StickerConfigurator";
 import WallConfigurator from "@/components/configurators/WallConfigurator";
-import { collectionHref, designHref, getCategory, getCollection, getDesigns } from "@/lib/catalog";
+import { getCategory, getCollection } from "@/lib/catalog";
+import { collectionHref, designHref } from "@/lib/design-link";
+import { ogImage } from "@/lib/design-list";
+import { relatedDesigns } from "@/lib/designs";
 import { ProductIntro, ProductSpec, SPEC, stickerSpec } from "./ProductParts";
 import SectionHead from "./SectionHead";
 import { priceTeaser } from "@/lib/pricing";
@@ -24,7 +27,7 @@ export function designMetadata(design) {
     title,
     description: DESCRIPTIONS[category.slug](design.name),
     alternates: { canonical: href },
-    openGraph: { ...OPEN_GRAPH, title: `${title} | PLANETATAPETA`, url: href, images: [{ url: design.src, width: design.width, height: design.height }] },
+    openGraph: { ...OPEN_GRAPH, title: `${title} | PLANETATAPETA`, url: href, images: [ogImage(design)] },
   };
 }
 
@@ -39,21 +42,19 @@ function productJsonLd(design, category, href) {
     "@type": "Product",
     name: design.name,
     url: absoluteUrl(href),
-    image: absoluteUrl(design.src),
+    image: absoluteUrl(design.thumb || design.src),
     description: DESCRIPTIONS[category.slug](design.name),
     category: category.label,
     brand: { "@type": "Brand", name: SITE_NAME },
   };
 }
 
-export default function DesignPage({ design }) {
+export default async function DesignPage({ design }) {
   const category = getCategory(design.category);
   const collection = getCollection(design.category, design.collection);
   const href = designHref(design);
 
-  const siblings = getDesigns(design.category, design.collection);
-  const index = siblings.findIndex((d) => d.id === design.id);
-  const more = [1, 2, 3, 4].map((offset) => siblings[(index + offset) % siblings.length]).filter((d) => d.id !== design.id);
+  const more = await relatedDesigns(design);
 
   const intro = (
     <ProductIntro kicker={collection.label} title={design.name} price={priceTeaser(category.slug)} intro={category.intro} />

@@ -1,388 +1,401 @@
 "use client";
 
-import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import DesignEditor from "./DesignEditor";
+import { DesignThumb, hasWarnings, warningSummary } from "./DesignWarnings";
+import NewDesign from "./NewDesign";
+import { send } from "./send";
 
-// Admin: collections and designs. The server data (props) is the source of
-// truth: every change is sent to the API and the page is then refreshed.
+// Admin: the list of designs. Filters and the page number are in the address and
+// the server answers with 24 designs and exact counts. A selection is a set of
+// designs with their versions: bulk actions apply to that set and nothing else.
 
-const MAX_SIDE = 2000;
-const UPLOAD_LIMIT = 4 * 1024 * 1024;
+const STATUSES = [
+  ["all", "Svi osim arhive"],
+  ["active", "Aktivni"],
+  ["inactive", "Neaktivni"],
+  ["archived", "Arhiva"],
+];
+const WARNINGS = [
+  ["all", "Sa i bez upozorenja"],
+  ["none", "Bez upozorenja"],
+  ["any", "Sa bilo kojim upozorenjem"],
+  ["rights", "Prava"],
+  ["content", "Sadržaj"],
+  ["quality", "Kvalitet slike"],
+  ["description", "Opis"],
+  ["duplicate", "Mogući duplikati"],
+  ["image", "Slika nije spremna"],
+];
 
-async function send(method, url, body) {
-  try {
-    const isForm = body instanceof FormData;
-    const response = await fetch(url, {
-      method,
-      headers: body && !isForm ? { "Content-Type": "application/json" } : undefined,
-      body: body ? (isForm ? body : JSON.stringify(body)) : undefined,
-    });
-    const data = await response.json().catch(() => ({}));
-    return response.ok ? { ok: true, data } : { ok: false, error: data.error || "Čuvanje nije uspelo." };
-  } catch {
-    return { ok: false, error: "Nema veze sa serverom. Pokušajte ponovo." };
-  }
-}
+const filterParams = (f) => {
+  const params = new URLSearchParams();
+  if (f.q) params.set("q", f.q);
+  if (f.category) params.set("vrsta", f.category);
+  if (f.collection) params.set("kategorija", f.collection);
+  if (f.subcollection) params.set("potkategorija", f.subcollection);
+  if (f.status !== "all") params.set("status", f.status);
+  if (f.warnings !== "all") params.set("upozorenja", f.warnings);
+  return params;
+};
+const pageHref = (f, page) => {
+  const params = filterParams(f);
+  if (page > 1) params.set("strana", String(page));
+  const text = params.toString();
+  return `/admin/designs${text ? `?${text}` : ""}`;
+};
 
-/** Shrinks a photo in the browser so it fits the upload limit; small files are sent as they are. */
-async function shrink(file) {
-  if (file.size <= 1.5 * 1024 * 1024) return file;
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  const context = canvas.getContext("2d");
-  context.fillStyle = "#ffffff"; // transparent areas become white, as on the site
-  context.fillRect(0, 0, canvas.width, canvas.height);
-  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close?.();
-  const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
-  return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
-}
+const selectionOf = (designs) => designs.map((d) => [d.id, { v: d.version, warned: hasWarnings(d) }]);
 
-export default function DesignsManager({ categories }) {
+/** 1 motiv, 2 motiva, 5 motiva, 21 motiv */
+const motifs = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? "motiv" : "motiva"}`;
+
+export default function DesignsManager({ categories, filter, result, pageSize }) {
   const router = useRouter();
-  const [refreshing, startRefresh] = useTransition();
-  const [categorySlug, setCategorySlug] = useState(categories[0].slug);
-  const [message, setMessage] = useState(null); // { type: "ok" | "error", text }
-  const [busy, setBusy] = useState(null); // what is being saved, for disabled states
+  const [loading, startLoading] = useTransition();
+  const [query, setQuery] = useState(filter.q);
+  const typing = useRef(null);
+  const [selected, setSelected] = useState(new Map()); // id → { v, warned }
+  const [message, setMessage] = useState(null); // { type, text, details? }
+  const [busy, setBusy] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState(null);
+  const [confirm, setConfirm] = useState(null); // { title, text, action, run, danger }
 
-  const category = categories.find((c) => c.slug === categorySlug);
-  const allCollections = category.collections;
+  const { items, filtered } = result;
+  const pages = Math.max(1, Math.ceil(filtered / pageSize));
+  const category = categories.find((c) => c.slug === filter.category);
+  const collection = category?.collections.find((c) => c.slug === filter.collection);
+  const allOnPage = items.length > 0 && items.every((d) => selected.has(d.id));
+  const refresh = () => startLoading(() => router.refresh());
 
-  /** Runs one API call, reports the result and reloads the server data. */
-  const run = async (key, request, okText) => {
-    setBusy(key);
+  useEffect(() => () => clearTimeout(typing.current), []);
+
+  /** Another filter starts from page one, with nothing selected. */
+  const apply = (patch) => {
+    clearTimeout(typing.current);
+    setSelected(new Map());
     setMessage(null);
-    const result = await request();
+    startLoading(() => router.replace(pageHref({ ...filter, q: query.trim(), ...patch }, 1), { scroll: false }));
+  };
+
+  const type = (event) => {
+    const value = event.target.value;
+    setQuery(value);
+    clearTimeout(typing.current);
+    typing.current = setTimeout(() => apply({ q: value.trim() }), 300);
+  };
+
+  const toggle = (design) =>
+    setSelected((now) => {
+      const next = new Map(now);
+      if (!next.delete(design.id)) next.set(...selectionOf([design])[0]);
+      return next;
+    });
+
+  const togglePage = () =>
+    setSelected((now) => {
+      const next = new Map(now);
+      if (allOnPage) items.forEach((d) => next.delete(d.id));
+      else selectionOf(items).forEach(([id, value]) => next.set(id, value));
+      return next;
+    });
+
+  const selectFiltered = async () => {
+    setBusy("select");
+    const answer = await send("GET", `/api/admin/designs?${filterParams(filter)}`);
     setBusy(null);
-    if (!result.ok) {
-      setMessage({ type: "error", text: result.error });
-      return false;
+    if (!answer.ok) return setMessage({ type: "error", text: answer.error });
+    setSelected(new Map(answer.data.items.map((i) => [i.id, { v: i.v, warned: i.warned }])));
+    setMessage(null);
+  };
+
+  const setActive = async (entries, active) => {
+    setBusy("active");
+    setMessage(null);
+    const answer = await send("POST", "/api/admin/designs/active", { active, items: entries.map(([id, { v }]) => ({ id, v })) });
+    setBusy(null);
+    if (!answer.ok) {
+      setMessage({ type: "error", text: answer.error });
+      refresh();
+      return;
     }
-    if (okText) setMessage({ type: "ok", text: okText });
-    startRefresh(() => router.refresh());
-    return true;
+    const { done, failed } = answer.data;
+    // What was not changed stays selected, so it can be looked at.
+    setSelected((now) => new Map([...now].filter(([id]) => !done.some((d) => d.id === id))));
+    const text = `${active ? "Aktivirano" : "Deaktivirano"}: ${motifs(done.length)}.`;
+    setMessage(failed.length ? { type: "error", text: `${text} Nije promenjeno: ${failed.length}.`, details: failed.map((f) => `${f.name}: ${f.reason}`) } : { type: "ok", text });
+    refresh();
+  };
+
+  const askBulk = (active) => {
+    const entries = [...selected];
+    const warned = entries.filter(([, value]) => value.warned).length;
+    setConfirm({
+      title: `${active ? "Aktivirati" : "Deaktivirati"} ${motifs(entries.length)}?`,
+      text: active
+        ? `${warned ? `Upozorenja ima ${warned} od ${entries.length}. ` : ""}Aktivirani motivi se odmah vide na sajtu. Aktivacija nije potvrda prava ni kvaliteta za štampu.`
+        : "Motivi nestaju sa sajta i ne mogu da se poruče. Ostaju u adminu sa svim podacima.",
+      action: active ? "Aktiviraj" : "Deaktiviraj",
+      run: () => setActive(entries, active),
+    });
+  };
+
+  /** One change of one design. */
+  const change = async (design, request, okText) => {
+    setBusy(design.id);
+    setMessage(null);
+    const answer = await request();
+    setBusy(null);
+    setMessage(answer.ok ? (okText ? { type: "ok", text: okText } : null) : { type: "error", text: answer.error });
+    if (answer.ok) setSelected((now) => new Map([...now].filter(([id]) => id !== design.id)));
+    refresh();
+  };
+
+  const archive = (design, archived) =>
+    change(design, () => send("PATCH", "/api/admin/designs", { id: design.id, version: design.version, archived }), archived ? `„${design.name}” je u arhivi i ne vidi se na sajtu.` : `„${design.name}” je vraćen iz arhive kao neaktivan.`);
+
+  const move = (design, delta) => change(design, () => send("PATCH", "/api/admin/designs", { id: design.id, move: delta }), `„${design.name}” je pomeren.`);
+
+  const askDelete = (design) =>
+    setConfirm({
+      title: `Trajno obrisati „${design.name}”?`,
+      text: "Motiv i njegova slika na sajtu se brišu i ne mogu da se vrate. Ako postoji u porudžbini, neće biti obrisan. Ako niste sigurni, izaberite arhivu.",
+      action: "Trajno obriši",
+      danger: true,
+      run: () => change(design, () => send("DELETE", `/api/admin/designs?id=${encodeURIComponent(design.id)}`), `„${design.name}” je obrisan.`),
+    });
+
+  const saved = (design) => {
+    setSelected((now) => (now.has(design.id) ? new Map(now).set(design.id, { v: design.version, warned: hasWarnings(design) }) : now));
+    refresh();
   };
 
   return (
-    <div className="mt-8">
-      <div role="tablist" aria-label="Kategorija" className="flex flex-wrap gap-2">
-        {categories.map((c) => (
-          <button
-            key={c.slug}
-            type="button"
-            role="tab"
-            aria-selected={c.slug === categorySlug}
-            className={`btn ${c.slug === categorySlug ? "btn-primary" : "btn-secondary"}`}
-            onClick={() => {
-              setCategorySlug(c.slug);
-              setMessage(null);
-            }}
-          >
-            {c.label}
-          </button>
-        ))}
+    <div className="mt-6">
+      <p className="tabular text-[0.9375rem]">
+        Ukupno {result.total}: <b>{result.active}</b> aktivnih, <b>{result.inactive}</b> neaktivnih. U arhivi {result.archived}.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button type="button" className="btn btn-primary" onClick={() => setAdding((v) => !v)} aria-expanded={adding}>
+          Novi motiv
+        </button>
+        <Link href="/admin/designs/kategorije" className="btn btn-secondary">
+          Kategorije i potkategorije
+        </Link>
       </div>
+      {adding ? <NewDesign categories={categories} initial={filter} onAdded={refresh} onClose={() => setAdding(false)} /> : null}
+
+      <form
+        role="search"
+        className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          apply({});
+        }}
+      >
+        <label className="field" htmlFor="dizajni-q">
+          <span className="label">Pretraga</span>
+          <input id="dizajni-q" type="search" className="input" value={query} onChange={type} maxLength={80} placeholder="naziv, tag ili oznaka (stk-0001)" autoComplete="off" />
+        </label>
+        <Filter id="vrsta" label="Vrsta" value={filter.category} onChange={(v) => apply({ category: v, collection: "", subcollection: "" })} options={[["", "Sve vrste"], ...categories.map((c) => [c.slug, c.label])]} />
+        <Filter id="kategorija" label="Kategorija" value={filter.collection} disabled={!category} onChange={(v) => apply({ collection: v, subcollection: "" })} options={[["", category ? "Sve kategorije" : "Prvo izaberite vrstu"], ...(category?.collections || []).map((c) => [c.slug, c.label])]} />
+        <Filter id="potkategorija" label="Potkategorija" value={filter.subcollection} disabled={!collection?.subcollections.length} onChange={(v) => apply({ subcollection: v })} options={[["", "Sve potkategorije"], ...(collection?.subcollections || []).map((s) => [s.slug, s.label])]} />
+        <Filter id="status" label="Aktivnost" value={filter.status} onChange={(v) => apply({ status: v })} options={STATUSES} />
+        <Filter id="upozorenja" label="Upozorenja" value={filter.warnings} onChange={(v) => apply({ warnings: v })} options={WARNINGS} />
+      </form>
 
       <div role="status" aria-live="polite" className="mt-4 min-h-6">
-        {message ? <p className={`notice ${message.type === "ok" ? "notice-ok" : "notice-error"}`}>{message.text}</p> : refreshing ? <p className="t-small text-ink-2">Osvežavanje…</p> : null}
+        {message ? (
+          <div className={`notice ${message.type === "ok" ? "notice-ok" : "notice-error"}`}>
+            <p>{message.text}</p>
+            {message.details ? (
+              <ul className="mt-2 max-h-48 list-disc overflow-y-auto pl-5 text-[0.875rem]">
+                {message.details.map((text, i) => (
+                  <li key={i}>{text}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
-      <NewCollection key={categorySlug} category={category} busy={busy} run={run} />
+      <div className="sticky top-0 z-10 -mx-1 mt-2 flex flex-wrap items-center gap-2 border-b border-line bg-paper px-1 py-3">
+        <button type="button" className="btn btn-quiet" onClick={togglePage} disabled={!items.length || Boolean(busy)}>
+          {allOnPage ? "Poništi izbor na ovoj stranici" : `Označi ovu stranicu (${items.length})`}
+        </button>
+        {filtered > items.length ? (
+          <button type="button" className="btn btn-quiet" onClick={selectFiltered} disabled={Boolean(busy) || loading}>
+            {busy === "select" ? "Označavanje…" : `Označi sve filtrirane (${filtered})`}
+          </button>
+        ) : null}
+        {selected.size ? (
+          <>
+            <span className="text-[0.9375rem] font-semibold">Označeno: {selected.size}</span>
+            <button type="button" className="btn btn-primary" onClick={() => askBulk(true)} disabled={Boolean(busy)}>
+              Aktiviraj
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => askBulk(false)} disabled={Boolean(busy)}>
+              Deaktiviraj
+            </button>
+            <button type="button" className="btn btn-quiet" onClick={() => setSelected(new Map())} disabled={Boolean(busy)}>
+              Poništi izbor
+            </button>
+          </>
+        ) : null}
+        <span className="ml-auto text-[0.875rem] text-ink-2">
+          {loading ? "Učitavanje… " : ""}
+          {filtered ? `${(filter.page - 1) * pageSize + 1}–${(filter.page - 1) * pageSize + items.length} od ${filtered}` : ""}
+        </span>
+      </div>
 
-      {allCollections.map((collection) => (
-        <CollectionSection key={`${categorySlug}/${collection.slug}`} category={category} collection={collection} busy={busy} run={run} setMessage={setMessage} />
-      ))}
+      {items.length ? (
+        <ul className={`mt-4 grid gap-3 xl:grid-cols-2 ${loading ? "opacity-60" : ""}`}>
+          {items.map((design) => (
+            <Row key={design.id} design={design} categories={categories} selected={selected.has(design.id)} disabled={Boolean(busy)} onToggle={() => toggle(design)} onEdit={() => setEditing(design)} onActive={(active) => setActive(selectionOf([design]), active)} onArchive={(archived) => archive(design, archived)} onDelete={() => askDelete(design)} onMove={(delta) => move(design, delta)} />
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-6">{filtered ? "Na ovoj strani nema motiva." : "Nijedan motiv ne odgovara filteru."}</p>
+      )}
+
+      {pages > 1 ? (
+        <nav aria-label="Strane" className="mt-6 flex items-center gap-3">
+          {filter.page > 1 ? (
+            <Link className="btn btn-secondary" href={pageHref(filter, filter.page - 1)}>
+              Prethodna
+            </Link>
+          ) : null}
+          <span className="tabular text-[0.9375rem]">
+            Strana {filter.page} od {pages}
+          </span>
+          {filter.page < pages ? (
+            <Link className="btn btn-secondary" href={pageHref(filter, filter.page + 1)}>
+              Sledeća
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
+
+      {editing ? <DesignEditor key={editing.id} design={editing} category={categories.find((c) => c.slug === editing.category)} onSaved={saved} onClose={() => setEditing(null)} /> : null}
+      {confirm ? <Confirm {...confirm} onClose={() => setConfirm(null)} /> : null}
     </div>
   );
 }
 
-function NewCollection({ category, busy, run }) {
-  const [open, setOpen] = useState(false);
-  const [values, setValues] = useState({ label: "", singular: "", description: "" });
-  const id = useId();
-  if (!open) {
-    return (
-      <button type="button" className="btn btn-secondary mt-2" onClick={() => setOpen(true)}>
-        Nova kolekcija
+function Filter({ id, label, value, onChange, options, disabled }) {
+  return (
+    <label className="field" htmlFor={`dizajni-${id}`}>
+      <span className="label">{label}</span>
+      <select id={`dizajni-${id}`} className="input" value={value} disabled={disabled} onChange={(event) => onChange(event.target.value)}>
+        {options.map(([key, text]) => (
+          <option key={key} value={key}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function Row({ design, categories, selected, disabled, onToggle, onEdit, onActive, onArchive, onDelete, onMove }) {
+  const category = categories.find((c) => c.slug === design.category);
+  const collection = category?.collections.find((c) => c.slug === design.collection);
+  const sub = collection?.subcollections.find((s) => s.slug === design.subcollection);
+  const archived = Boolean(design.archived_at);
+  const small = "btn btn-quiet min-h-10 px-2 text-[0.875rem]";
+  return (
+    <li className={`panel flex gap-3 p-3 ${selected ? "outline outline-2 outline-teal" : ""}`}>
+      <label className="flex min-w-9 cursor-pointer items-start justify-center pt-1">
+        <input type="checkbox" className="h-5 w-5" checked={selected} onChange={onToggle} disabled={disabled} aria-label={`Označi „${design.name}”`} />
+      </label>
+      <button type="button" className="h-28 w-24 shrink-0 cursor-pointer bg-white p-1" onClick={onEdit} aria-label={`Otvori „${design.name}”`}>
+        <DesignThumb design={design} sizes="96px" />
       </button>
-    );
-  }
-  const submit = async (event) => {
-    event.preventDefault();
-    const ok = await run("new-collection", () => send("POST", "/api/admin/collections", { category: category.slug, ...values }), `Kolekcija „${values.label}” je dodata.`);
-    if (ok) {
-      setOpen(false);
-      setValues({ label: "", singular: "", description: "" });
-    }
-  };
-  return (
-    <form onSubmit={submit} className="panel mt-2 grid gap-4 p-5 sm:grid-cols-2">
-      <p className="t-label sm:col-span-2">Nova kolekcija: {category.label}</p>
-      <CollectionFields id={id} values={values} setValues={setValues} />
-      <div className="flex gap-2 sm:col-span-2">
-        <button type="submit" className="btn btn-primary" disabled={busy === "new-collection" || !values.label.trim()}>
-          {busy === "new-collection" ? "Čuvanje…" : "Dodaj kolekciju"}
-        </button>
-        <button type="button" className="btn btn-quiet" onClick={() => setOpen(false)}>
-          Otkaži
-        </button>
-      </div>
-    </form>
-  );
-}
-
-function CollectionFields({ id, values, setValues }) {
-  const set = (field) => (event) => setValues((v) => ({ ...v, [field]: event.target.value }));
-  return (
-    <>
-      <label className="field" htmlFor={`${id}-label`}>
-        <span className="label">Naziv (množina)</span>
-        <input id={`${id}-label`} className="input" value={values.label} onChange={set("label")} maxLength={80} required placeholder="npr. Stikeri u boji po izboru" />
-      </label>
-      <label className="field" htmlFor={`${id}-singular`}>
-        <span className="label">Naziv jednog dizajna</span>
-        <input id={`${id}-singular`} className="input" value={values.singular} onChange={set("singular")} maxLength={80} placeholder="npr. Stiker u boji" />
-        <span className="hint">Novi dizajni dobijaju ime „{values.singular || values.label || "Naziv"} 01”, „… 02”…</span>
-      </label>
-      <label className="field sm:col-span-2" htmlFor={`${id}-description`}>
-        <span className="label">Opis</span>
-        <textarea id={`${id}-description`} className="input min-h-20" value={values.description} onChange={set("description")} maxLength={500} />
-      </label>
-    </>
-  );
-}
-
-function CollectionSection({ category, collection, busy, run, setMessage }) {
-  const [editing, setEditing] = useState(false);
-  const [values, setValues] = useState({ label: collection.label, singular: collection.singular, description: collection.description });
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [progress, setProgress] = useState(null);
-  const fileRef = useRef(null);
-  const id = useId();
-  const key = `${category.slug}/${collection.slug}`;
-  const designs = collection.designs;
-
-  const saveCollection = async (event) => {
-    event.preventDefault();
-    const ok = await run(`edit-${key}`, () => send("PATCH", "/api/admin/collections", { category: category.slug, slug: collection.slug, ...values }), "Kolekcija je sačuvana.");
-    if (ok) setEditing(false);
-  };
-
-  const removeCollection = () =>
-    run(`delete-${key}`, () => send("DELETE", "/api/admin/collections", { category: category.slug, slug: collection.slug }), `Kolekcija „${collection.label}” je obrisana.`);
-
-  const upload = async (event) => {
-    const files = [...(event.target.files || [])];
-    event.target.value = "";
-    if (!files.length) return;
-    const failed = [];
-    for (let i = 0; i < files.length; i++) {
-      setProgress(`Otpremanje ${i + 1} od ${files.length}…`);
-      let file;
-      try {
-        file = await shrink(files[i]);
-      } catch {
-        failed.push(`${files[i].name}: slika ne može da se pročita`);
-        continue;
-      }
-      if (file.size > UPLOAD_LIMIT) {
-        failed.push(`${files[i].name}: slika je prevelika`);
-        continue;
-      }
-      const form = new FormData();
-      form.set("file", file);
-      form.set("category", category.slug);
-      form.set("collection", collection.slug);
-      const result = await send("POST", "/api/admin/designs", form);
-      if (!result.ok) failed.push(`${files[i].name}: ${result.error}`);
-    }
-    setProgress(null);
-    await run(`upload-${key}`, async () => ({ ok: true }));
-    const added = files.length - failed.length;
-    setMessage(
-      failed.length
-        ? { type: "error", text: `Dodato ${added} od ${files.length}. Nije dodato: ${failed.join("; ")}` }
-        : { type: "ok", text: added === 1 ? "Dizajn je dodat." : `Dodato je ${added} dizajna.` },
-    );
-  };
-
-  const move = (index, delta) => {
-    const ids = designs.map((d) => d.id);
-    const [moved] = ids.splice(index, 1);
-    ids.splice(index + delta, 0, moved);
-    return run(`order-${key}`, () => send("PATCH", "/api/admin/designs", { reorder: { category: category.slug, collection: collection.slug, ids } }));
-  };
-
-  return (
-    <section aria-labelledby={`${id}-title`} className="mt-10 border-t border-line pt-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 id={`${id}-title`} className="t-title">
-            {collection.label}
-          </h2>
-          <p className="t-small text-ink-2">
-            {designs.length === 1 ? "1 dizajn" : `${designs.length} dizajna`}
-            {designs.length === 0 ? " · prazna kolekcija se ne prikazuje na sajtu" : ""}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className="btn btn-primary" disabled={Boolean(progress)} onClick={() => fileRef.current?.click()}>
-            {progress || "Dodaj slike"}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <p className="font-semibold leading-tight">{design.name}</p>
+        <p className="text-[0.84375rem] text-ink-2">
+          {[category?.label, collection?.label, sub?.label].filter(Boolean).join(" / ")}
+          {design.source ? ` · ${design.source.id}` : ""}
+        </p>
+        <p className="text-[0.84375rem]">
+          <b className={design.active ? "text-teal" : ""}>{archived ? "Arhiviran" : design.active ? "Aktivan" : "Neaktivan"}</b>
+          {design.category === "zidni-stikeri" ? ` · ${design.recolorable ? "boja po izboru" : "bez izbora boje"}` : ""}
+          {design.featured ? " · istaknut" : ""}
+        </p>
+        {hasWarnings(design) ? <p className="text-[0.84375rem] font-medium text-error">Upozorenja: {warningSummary(design)}</p> : null}
+        <div className="-ml-2 mt-auto flex flex-wrap items-center">
+          {archived ? (
+            <button type="button" className={small} disabled={disabled} onClick={() => onArchive(false)}>
+              Vrati iz arhive
+            </button>
+          ) : (
+            <button type="button" className={`${small} font-semibold`} disabled={disabled} onClick={() => onActive(!design.active)}>
+              {design.active ? "Deaktiviraj" : "Aktiviraj"}
+            </button>
+          )}
+          <button type="button" className={small} disabled={disabled} onClick={onEdit}>
+            Izmeni
           </button>
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" tabIndex={-1} aria-hidden="true" onChange={upload} />
-          <button type="button" className="btn btn-secondary" onClick={() => setEditing((v) => !v)} aria-expanded={editing}>
-            Izmeni kolekciju
-          </button>
-          {designs.length === 0 ? (
-            confirmDelete ? (
-              <>
-                <button type="button" className="btn btn-secondary text-error" disabled={busy === `delete-${key}`} onClick={removeCollection}>
-                  Da, obriši
-                </button>
-                <button type="button" className="btn btn-quiet" onClick={() => setConfirmDelete(false)}>
-                  Otkaži
-                </button>
-              </>
-            ) : (
-              <button type="button" className="btn btn-quiet" onClick={() => setConfirmDelete(true)}>
-                Obriši kolekciju
+          {design.active ? (
+            <a className={small} href={`/${design.path}`} target="_blank" rel="noreferrer">
+              Na sajtu
+            </a>
+          ) : (
+            <a className={small} href={`/admin/designs/pregled?id=${encodeURIComponent(design.id)}`} target="_blank" rel="noreferrer">
+              Pregled
+            </a>
+          )}
+          {!archived ? (
+            <>
+              <button type="button" className={small} disabled={disabled} onClick={() => onMove(-1)} aria-label={`Pomeri „${design.name}” ranije u kategoriji`} title="Ranije u kategoriji">
+                ↑
               </button>
-            )
+              <button type="button" className={small} disabled={disabled} onClick={() => onMove(1)} aria-label={`Pomeri „${design.name}” kasnije u kategoriji`} title="Kasnije u kategoriji">
+                ↓
+              </button>
+              <button type="button" className={small} disabled={disabled} onClick={() => onArchive(true)}>
+                Arhiviraj
+              </button>
+            </>
           ) : null}
+          <button type="button" className={small} disabled={disabled} onClick={onDelete}>
+            Obriši
+          </button>
         </div>
-      </div>
-
-      {editing ? (
-        <form onSubmit={saveCollection} className="panel mt-4 grid gap-4 p-5 sm:grid-cols-2">
-          <CollectionFields id={id} values={values} setValues={setValues} />
-          <p className="hint sm:col-span-2">Adresa kolekcije na sajtu ostaje ista (/{category.slug}/{collection.slug}).</p>
-          <div className="flex gap-2 sm:col-span-2">
-            <button type="submit" className="btn btn-primary" disabled={busy === `edit-${key}`}>
-              {busy === `edit-${key}` ? "Čuvanje…" : "Sačuvaj"}
-            </button>
-            <button type="button" className="btn btn-quiet" onClick={() => setEditing(false)}>
-              Otkaži
-            </button>
-          </div>
-        </form>
-      ) : null}
-
-      {designs.length ? (
-        <ul className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {designs.map((design, index) => (
-            <DesignCard
-              key={design.id}
-              design={design}
-              index={index}
-              count={designs.length}
-              category={category}
-              collections={category.collections}
-              collection={collection}
-              busy={busy}
-              run={run}
-              move={move}
-            />
-          ))}
-        </ul>
-      ) : null}
-    </section>
-  );
-}
-
-function DesignCard({ design, index, count, category, collections, collection, busy, run, move }) {
-  const [editing, setEditing] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  const [name, setName] = useState(design.name);
-  const [target, setTarget] = useState(collection.slug);
-  const id = useId();
-  const key = design.id;
-  const saving = busy === key;
-
-  const patch = (body, okText) => run(key, () => send("PATCH", "/api/admin/designs", { id: design.id, ...body }), okText);
-
-  const save = async (event) => {
-    event.preventDefault();
-    const ok = await patch({ name, collection: target }, target !== collection.slug ? "Dizajn je premešten." : "Dizajn je sačuvan.");
-    if (ok) setEditing(false);
-  };
-
-  return (
-    <li className="panel flex min-w-0 flex-col overflow-hidden">
-      <a href={design.href} target="_blank" rel="noreferrer" className="relative block aspect-[4/3] bg-board" title="Otvori na sajtu">
-        <Image src={design.src} alt={design.name} fill sizes="(min-width: 1024px) 18vw, 45vw" className="object-contain p-2" style={{ backgroundColor: design.color }} />
-      </a>
-      <div className="flex flex-1 flex-col gap-2 p-3">
-        <p className="m-0 font-semibold leading-tight">{design.name}</p>
-
-        <label className="flex min-h-9 items-center gap-2 text-[0.875rem]">
-          <input type="checkbox" checked={design.featured} disabled={saving} onChange={(e) => patch({ featured: e.target.checked })} />
-          Istaknuto na početnoj
-        </label>
-        {category.slug === "zidni-stikeri" ? (
-          <label className="flex min-h-9 items-center gap-2 text-[0.875rem]">
-            <input type="checkbox" checked={design.recolorable} disabled={saving} onChange={(e) => patch({ recolorable: e.target.checked })} />
-            Boja po izboru
-          </label>
-        ) : null}
-
-        {editing ? (
-          <form onSubmit={save} className="grid gap-2">
-            <label className="field" htmlFor={`${id}-name`}>
-              <span className="label">Naziv</span>
-              <input id={`${id}-name`} className="input min-h-10 py-1.5" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} required />
-            </label>
-            <label className="field" htmlFor={`${id}-collection`}>
-              <span className="label">Kolekcija</span>
-              <select id={`${id}-collection`} className="input min-h-10 py-1.5" value={target} onChange={(e) => setTarget(e.target.value)}>
-                {collections.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <div className="flex gap-1">
-              <button type="submit" className="btn btn-primary min-h-10 px-3 text-[0.875rem]" disabled={saving}>
-                Sačuvaj
-              </button>
-              <button type="button" className="btn btn-quiet min-h-10 px-2 text-[0.875rem]" onClick={() => setEditing(false)}>
-                Otkaži
-              </button>
-            </div>
-          </form>
-        ) : confirmDelete ? (
-          <div className="grid gap-1">
-            <p className="t-micro m-0">Obrisati „{design.name}”? Slika se trajno briše.</p>
-            <div className="flex gap-1">
-              <button type="button" className="btn btn-secondary min-h-10 px-3 text-[0.875rem] text-error" disabled={saving} onClick={() => run(key, () => send("DELETE", `/api/admin/designs?id=${encodeURIComponent(design.id)}`), `„${design.name}” je obrisan.`)}>
-                Obriši
-              </button>
-              <button type="button" className="btn btn-quiet min-h-10 px-2 text-[0.875rem]" onClick={() => setConfirmDelete(false)}>
-                Otkaži
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-auto flex flex-wrap items-center gap-1">
-            <button type="button" className="btn btn-quiet min-h-10 px-2 text-[0.875rem]" aria-label={`Pomeri „${design.name}” ranije`} disabled={index === 0 || Boolean(busy)} onClick={() => move(index, -1)}>
-              ←
-            </button>
-            <button type="button" className="btn btn-quiet min-h-10 px-2 text-[0.875rem]" aria-label={`Pomeri „${design.name}” kasnije`} disabled={index === count - 1 || Boolean(busy)} onClick={() => move(index, 1)}>
-              →
-            </button>
-            <button type="button" className="btn btn-quiet min-h-10 px-2 text-[0.875rem]" onClick={() => setEditing(true)}>
-              Izmeni
-            </button>
-            <button type="button" className="btn btn-quiet min-h-10 px-2 text-[0.875rem]" onClick={() => setConfirmDelete(true)}>
-              Obriši
-            </button>
-          </div>
-        )}
       </div>
     </li>
+  );
+}
+
+function Confirm({ title, text, action, run, danger, onClose }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    ref.current?.showModal();
+  }, []);
+  return (
+    <dialog ref={ref} aria-labelledby="potvrda-naslov" onClose={onClose} className="m-auto w-[min(92vw,30rem)] bg-paper p-6">
+      <h2 id="potvrda-naslov" className="font-sans text-[1.125rem] font-semibold tracking-normal">
+        {title}
+      </h2>
+      <p className="mt-3">{text}</p>
+      <div className="mt-6 flex flex-wrap gap-2">
+        <button type="button" className="btn btn-quiet" onClick={() => ref.current.close()}>
+          Otkaži
+        </button>
+        <button
+          type="button"
+          className={`btn ${danger ? "btn-secondary text-error" : "btn-primary"}`}
+          onClick={() => {
+            ref.current.close();
+            run();
+          }}
+        >
+          {action}
+        </button>
+      </div>
+    </dialog>
   );
 }

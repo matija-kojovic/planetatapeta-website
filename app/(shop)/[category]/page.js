@@ -1,56 +1,35 @@
 import { notFound } from "next/navigation";
 import StickerPrintConfigurator from "@/components/configurators/StickerPrintConfigurator";
 import Breadcrumbs from "@/components/shop/Breadcrumbs";
-import CollectionChips from "@/components/shop/CollectionChips";
-import DesignCard from "@/components/shop/DesignCard";
+import DesignBrowser from "@/components/shop/DesignBrowser";
 import FixedProducts from "@/components/shop/FixedProducts";
 import JsonLd from "@/components/shop/JsonLd";
 import { notFoundMetadata } from "@/components/shop/NotFoundContent";
 import PageHeader from "@/components/shop/PageHeader";
 import { ProductIntro, ProductSpec, SPEC } from "@/components/shop/ProductParts";
 import RateTable from "@/components/shop/RateTable";
-import { CATEGORIES, categoryCover, getCategory, getCollection, getDesign, getDesigns } from "@/lib/catalog";
+import { getCategory, getCollections } from "@/lib/catalog";
 import { getContent } from "@/lib/db";
+import { listMetadata, ogImage, readList, readListQuery } from "@/lib/design-list";
+import { coverDesign } from "@/lib/designs";
 import { priceTeaser } from "@/lib/pricing";
 import { OPEN_GRAPH, absoluteUrl } from "@/lib/site";
 import { syncStore } from "@/lib/store";
 
-// Unknown slugs get notFound() below. Not `dynamicParams = false`: with it, the
-// on-demand revalidation after an admin edit fails (NoFallbackError) and turns
-// every prerendered page of this route into a 404 until the next deploy.
-export async function generateStaticParams() {
-  await syncStore();
-  return CATEGORIES.map((c) => ({ category: c.slug }));
-}
+// Rendered per request: the search, subcategory and page number are in the address.
+// The data behind it is cached (lib/store.js, lib/designs.js).
 
-const ogImage = (design) => (design ? { url: design.src, width: design.width, height: design.height } : { url: "/opengraph-image.jpg" });
-
-export async function generateMetadata({ params }) {
+export async function generateMetadata({ params, searchParams }) {
   await syncStore();
   const category = getCategory((await params).category);
   if (!category) return notFoundMetadata;
+  const cover = category.hasDesigns ? await coverDesign(category.slug) : null;
   return {
-    title: category.metaTitle,
     description: category.metaDescription,
-    alternates: { canonical: `/${category.slug}` },
+    ...listMetadata({ title: category.metaTitle, href: `/${category.slug}`, query: readListQuery(await searchParams) }),
     // A page-level openGraph replaces the root one, so the shared fields and the image are set here too.
-    openGraph: { ...OPEN_GRAPH, title: `${category.label} | PLANETATAPETA`, url: `/${category.slug}`, images: [ogImage(categoryCover(category.slug))] },
+    openGraph: { ...OPEN_GRAPH, title: `${category.label} | PLANETATAPETA`, url: `/${category.slug}`, images: [ogImage(cover)] },
   };
-}
-
-/** Every design in the category (A), each with its collection and starting price. */
-function DesignGrid({ designs, meta, price }) {
-  return (
-    <section aria-label="Dizajni" className="page pt-9">
-      <ul className="grid grid-cols-2 gap-x-3.5 gap-y-7 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-10">
-        {designs.map((design, index) => (
-          <li key={design.id}>
-            <DesignCard design={design} meta={meta(design)} price={price} priority={index < 4} headingLevel="h2" />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
 }
 
 /** Sticker printing has no designs: the category page is its product page (A). */
@@ -67,11 +46,13 @@ function ProductSection({ category, email }) {
   );
 }
 
-export default async function CategoryPage({ params }) {
+export default async function CategoryPage({ params, searchParams }) {
   await syncStore();
   const category = getCategory((await params).category);
   if (!category) notFound();
   const { contact } = getContent();
+  const list = category.hasDesigns ? await readList(await searchParams, { category: category.slug }) : null;
+  if (list && !list.items.length && list.offset > 0) notFound();
 
   return (
     <>
@@ -96,11 +77,13 @@ export default async function CategoryPage({ params }) {
             {/* On phones the price list would push the designs down; one line stands in for it. */}
             <p className="tabular mt-4 text-[0.875rem] text-ink-2 lg:hidden">Cena {priceTeaser(category.slug)}.</p>
           </PageHeader>
-          <CollectionChips category={category.slug} />
-          <DesignGrid
-            designs={getDesigns(category.slug)}
-            meta={(d) => getCollection(category.slug, d.collection)?.label}
+          <DesignBrowser
+            key={`${list.q}|${list.pod}|${list.offset}`}
+            category={category.slug}
+            categoryLabel={category.label}
+            collections={getCollections(category.slug).map(({ slug, label }) => ({ slug, label }))}
             price={priceTeaser(category.slug)}
+            initial={list}
           />
         </>
       ) : (

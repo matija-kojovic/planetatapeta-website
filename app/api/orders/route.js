@@ -1,11 +1,15 @@
 import { requireAdmin } from "@/lib/auth";
 import { ORDER_STATUSES, createOrder, getOrders, updateOrderStatus, StorageUnavailableError } from "@/lib/db";
 import { sendOrderConfirmation, sendOrderEmail } from "@/lib/mail";
-import { buildOrder, toQuote } from "@/lib/orders";
+import { orderableDesigns } from "@/lib/designs";
+import { buildOrder, orderedDesignIds, toQuote } from "@/lib/orders";
 import { confirmationKey, priceSummary } from "@/lib/order-summary";
 import { clientIp, rateLimit, readJsonBody, tooManyRequests } from "@/lib/security";
 import { syncStore } from "@/lib/store";
+import { isSupabaseConfigured } from "@/lib/supabase";
 import { validateCustomer } from "@/lib/validation";
+
+const UNAVAILABLE = "Porudžbinu trenutno ne možemo da primimo. Korpa je sačuvana: pokušajte ponovo za nekoliko minuta ili nas pozovite.";
 
 // GET /api/orders — admin only. Customer data is never public.
 export async function GET(request) {
@@ -33,12 +37,21 @@ export async function POST(request) {
   }
 
   // Fresh data: an order must be priced with the current prices and designs, never a cached copy.
-  await syncStore({ fresh: true });
+  // If the database does not answer, prices and availability cannot be checked and the order is not taken.
+  const { source } = await syncStore({ fresh: true });
+  if (source === "json-fallback") return Response.json({ error: UNAVAILABLE }, { status: 503 });
+  let designs;
+  try {
+    designs = await orderableDesigns(orderedDesignIds(body));
+  } catch (error) {
+    console.error("Order could not be checked:", error.message);
+    return Response.json({ error: UNAVAILABLE }, { status: 503 });
+  }
   const customer = validateCustomer(body.customer);
-  const cart = buildOrder(body, customer.values);
+  const cart = buildOrder(body, customer.values, designs);
   if (!customer.ok || !cart.ok || Object.keys(cart.serviceErrors).length) {
     return Response.json(
-      { error: "Proverite podatke porudžbine.", fieldErrors: { ...customer.errors, ...cart.serviceErrors }, itemErrors: cart.errors },
+      { error: cart.errors.find((e) => e.code === "unavailable")?.message || "Proverite podatke porudžbine.", fieldErrors: { ...customer.errors, ...cart.serviceErrors }, itemErrors: cart.errors },
       { status: 400 }
     );
   }
@@ -52,6 +65,8 @@ export async function POST(request) {
 
   try {
     const { order, persisted } = await createOrder({ customer: customer.values, items: cart.items, services: cart.services, total: cart.total });
+    // With a database, an order that was not saved is not accepted.
+    if (!persisted && isSupabaseConfigured()) return Response.json({ error: UNAVAILABLE }, { status: 503 });
     const emailed = await sendOrderEmail(order);
     if (!persisted && !emailed) {
       console.error(`Order ${order.id} could not be stored or e-mailed.`);

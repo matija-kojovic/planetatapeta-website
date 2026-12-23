@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { TrashIcon } from "@/components/icons";
-import { useState } from "react";
-import { FIXED_PRODUCT, linePricing, useCart } from "@/components/CartProvider";
+import { useEffect, useState } from "react";
+import { FIXED_PRODUCT, linePricing, toPayload, useCart } from "@/components/CartProvider";
 import { QuantityStepper } from "@/components/configurators/fields";
 import { formatRSD } from "@/lib/format";
 import { describeOptions, optionsLine, validateOptions } from "@/lib/pricing";
@@ -54,15 +54,35 @@ export function CartSkeleton() {
   );
 }
 
+/** Keys of the cart lines the server no longer offers (a design taken off the site, a deleted product). */
+function useUnavailable(items, ready) {
+  const [keys, setKeys] = useState(new Set());
+  const signature = JSON.stringify(toPayload(items));
+  useEffect(() => {
+    if (!ready || !items.length) return;
+    const controller = new AbortController();
+    fetch("/api/orders/quote", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: toPayload(items) }), signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data) setKeys(new Set((data.errors || []).filter((e) => e.code === "unavailable").map((e) => items[e.index]?.key)));
+      })
+      .catch(() => {}); // The server checks again at checkout and when the order is sent.
+    return () => controller.abort();
+  }, [ready, signature]); // eslint-disable-line react-hooks/exhaustive-deps
+  return keys;
+}
+
 export default function CartView() {
   const { items, ready, summary: prices, hasStickers, stickerInstallation, setStickerInstallation, setQuantity, removeItem, restoreItem } = useCart();
   const [removed, setRemoved] = useState(null);
   const [placeMissing, setPlaceMissing] = useState(false);
 
+  const unavailable = useUnavailable(items, ready);
+
   if (!ready) return <CartSkeleton />;
   if (items.length === 0 && !removed) return <EmptyCart />;
 
-  const invalid = items.filter((item) => linePricing(item) === null);
+  const invalid = items.filter((item) => linePricing(item) === null || unavailable.has(item.key));
 
   const remove = (item) => {
     const index = items.indexOf(item);
@@ -108,6 +128,7 @@ export default function CartView() {
           <>
             <ul className="border-t border-ink">
               {items.map((item) => {
+                const gone = unavailable.has(item.key);
                 const pricing = linePricing(item);
                 const unit = pricing ? pricing.total : null;
                 const installation = pricing ? includedInstallation({ priceLines: pricing.lines, quantity: item.quantity }) : 0;
@@ -117,7 +138,7 @@ export default function CartView() {
                     <CartThumb item={item} />
                     <div className="min-w-0">
                       <h2 className="font-sans text-[1.0625rem] font-semibold leading-snug tracking-normal">
-                        {item.href ? (
+                        {item.href && !gone ? (
                           <Link href={item.href} className="no-underline hover:underline">
                             {item.name}
                           </Link>
@@ -127,7 +148,9 @@ export default function CartView() {
                       </h2>
                       <p className="mt-0.5 text-[0.84375rem] text-ink-2">{CATEGORY_LABELS[item.category]}</p>
                       {line ? <p className="mt-2 text-[0.875rem] [overflow-wrap:anywhere]">{line}</p> : null}
-                      {unit === null ? (
+                      {gone ? (
+                        <p className="notice notice-error mt-3">Ovaj motiv više nije dostupan. Uklonite ga da biste nastavili; ostale stavke ostaju u korpi.</p>
+                      ) : unit === null ? (
                         <p className="notice notice-error mt-3">Ova stavka više nije dostupna u izabranoj konfiguraciji. Uklonite je i podesite proizvod ponovo.</p>
                       ) : null}
                       <button type="button" className="-ml-1 mt-1.5 inline-flex min-h-9 items-center gap-1.5 px-1 text-[0.84375rem] font-medium text-error hover:bg-error-bg" onClick={() => remove(item)}>

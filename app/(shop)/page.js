@@ -6,7 +6,9 @@ import SectionHead from "@/components/shop/SectionHead";
 import { ArrowIcon } from "@/components/icons";
 import JsonLd from "@/components/shop/JsonLd";
 import { StickerSheetGlyph } from "@/components/shop/ProductGlyph";
-import { CATEGORIES, categoryCover, featuredDesigns, getCollection, heroDesign as getHeroDesign } from "@/lib/catalog";
+import { CATEGORIES, getCollection } from "@/lib/catalog";
+import { isPrepared } from "@/lib/design-link";
+import { coverDesign, featuredDesigns, heroDesign as getHeroDesign } from "@/lib/designs";
 import { getContent } from "@/lib/db";
 import { FAQ } from "@/lib/faq";
 import { formatRSD } from "@/lib/format";
@@ -23,10 +25,11 @@ const STEPS = [
   ["Potvrđujemo detalje", "Javljamo vam se radi potvrde porudžbine, dostave i ugradnje, ako ste je izabrali."],
 ];
 
-function CategoryThumb({ slug }) {
-  const design = categoryCover(slug);
+async function CategoryThumb({ slug }) {
+  const design = await coverDesign(slug);
   if (design) {
-    return <Image src={design.src} alt="" width={design.width} height={design.height} sizes="132px" className="h-full w-full object-cover" />;
+    const src = design.thumb || design.src;
+    return <Image src={src} unoptimized={isPrepared(src)} alt="" width={design.width} height={design.height} sizes="132px" className="h-full w-full object-cover" />;
   }
   return <StickerSheetGlyph className="h-full w-full p-1" />;
 }
@@ -34,12 +37,12 @@ function CategoryThumb({ slug }) {
 export default async function HomePage() {
   await syncStore();
   const { hero, contact } = getContent();
-  const heroDesign = getHeroDesign();
+  const heroDesign = await getHeroDesign();
   // The wall is drawn in the design's own proportions, so nothing is cropped.
   const wallWidth = 300;
   const wallHeight = Math.round((wallWidth * heroDesign.height) / heroDesign.width / 10) * 10;
   const example = calculatePrice("tapete", { material: "klasik", width: wallWidth, height: wallHeight, installation: false });
-  const featured = featuredDesigns();
+  const featured = await featuredDesigns();
 
   return (
     <>

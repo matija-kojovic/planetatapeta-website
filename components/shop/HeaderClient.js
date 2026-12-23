@@ -3,9 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/CartProvider";
 import { ArrowIcon, BagIcon, CloseIcon, MenuIcon, SearchIcon } from "@/components/icons";
+import { designHref, isPrepared } from "@/lib/design-link";
+import { cleanQuery, fold, searchWords } from "@/lib/search";
 import { phoneDigits } from "@/lib/site";
 
 const isCurrent = (pathname, href) => pathname === href || pathname.startsWith(`${href}/`);
@@ -130,19 +132,51 @@ export function MobileMenu({ items, phone }) {
   );
 }
 
-// Lowercase without diacritics, so "cvetna" finds "Cvetna" and "decije" finds "Dečije".
-const fold = (text) => text.toLowerCase().replace(/đ/g, "dj").normalize("NFD").replace(/[̀-ͯ]/g, "");
-
-/** "Pretraga": searches categories, collections and designs by name, without leaving the page. */
+/**
+ * "Pretraga": categories, collections and designs, without leaving the page.
+ * index holds the categories and collections; designs are asked for on the server.
+ */
 export function SearchDialog({ index }) {
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
   const [query, setQuery] = useState("");
+  const [found, setFound] = useState({ q: "", items: [], total: 0 }); // failed: true when the server did not answer
+  const [attempt, setAttempt] = useState(0);
   const pathname = usePathname();
 
-  const folded = useMemo(() => index.map((entry) => ({ ...entry, key: fold(`${entry.name} ${entry.context}`) })), [index]);
-  const words = fold(query).split(/\s+/).filter(Boolean);
-  const results = words.length ? folded.filter((e) => words.every((w) => e.key.includes(w))).slice(0, 30) : folded.filter((e) => e.context === "Kategorija");
+  const q = cleanQuery(query);
+  const words = searchWords(q);
+  const active = words.length > 0;
+  const waiting = active && found.q !== q;
+
+  useEffect(() => {
+    if (!active) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const response = await fetch(`/api/catalog?q=${encodeURIComponent(q)}`, { signal: controller.signal });
+        if (!response.ok) throw new Error(String(response.status));
+        const { items, total } = await response.json();
+        setFound({ q, items, total });
+      } catch {
+        if (!controller.signal.aborted) setFound({ q, items: [], total: 0, failed: true });
+      }
+    }, 300);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [q, active, attempt]);
+
+  const labels = Object.fromEntries(index.filter((e) => e.key).map((e) => [e.key, e.name]));
+  const places = active ? index.filter((e) => words.every((w) => fold(`${e.name} ${e.context}`).includes(w))) : index.filter((e) => e.context === "Kategorija");
+  const designs = waiting || !active ? [] : found.items;
+  const results = [
+    ...places,
+    ...designs.map((d) => ({ name: d.name, href: designHref(d), context: labels[`${d.category}/${d.collection}`] || "", src: d.thumb || d.src })),
+  ];
+  const total = places.length + (active && !waiting ? found.total : 0);
+  const more = !waiting && active && found.total > found.items.length;
 
   const open = () => {
     dialogRef.current?.showModal();
@@ -193,7 +227,7 @@ export function SearchDialog({ index }) {
           </div>
 
           <p role="status" className="t-label px-5 pb-2 pt-4">
-            {words.length ? (results.length ? `Rezultati: ${results.length}${results.length === 30 ? "+" : ""}` : "Nema rezultata") : "Kategorije"}
+            {!active ? "Kategorije" : waiting ? "Pretraživanje…" : found.failed ? "Dizajni trenutno ne mogu da se pretraže" : total ? `Rezultati: ${total}` : "Nema rezultata"}
           </p>
           <ul className="overflow-y-auto px-5 pb-5">
             {results.map((r) => (
@@ -201,7 +235,7 @@ export function SearchDialog({ index }) {
                 <Link href={r.href} onClick={close} className="flex min-h-[3.5rem] items-center gap-4 py-2 no-underline hover:text-teal">
                   {r.src ? (
                     <span className="board w-12 shrink-0 !p-1">
-                      <Image src={r.src} alt="" width={96} height={96} sizes="48px" />
+                      <Image src={r.src} alt="" width={96} height={96} sizes="48px" unoptimized={isPrepared(r.src)} />
                     </span>
                   ) : null}
                   <span className="min-w-0">
@@ -211,6 +245,28 @@ export function SearchDialog({ index }) {
                 </Link>
               </li>
             ))}
+            {active && !waiting && found.failed ? (
+              <li className="py-4">
+                <button type="button" className="btn btn-secondary" onClick={() => {
+                  setFound({ q: "", items: [], total: 0 });
+                  setAttempt((n) => n + 1);
+                }}>
+                  Pokušaj ponovo
+                </button>
+              </li>
+            ) : null}
+            {more
+              ? [
+                  ["zidni-stikeri", "Svi zidni stikeri"],
+                  ["tapete", "Sve tapete"],
+                ].map(([slug, label]) => (
+                  <li key={slug} className="border-b border-line">
+                    <Link href={`/${slug}?q=${encodeURIComponent(q)}`} prefetch={false} onClick={close} className="link flex min-h-[3.25rem] items-center">
+                      {label} za „{q}”
+                    </Link>
+                  </li>
+                ))
+              : null}
           </ul>
         </div>
       </dialog>
