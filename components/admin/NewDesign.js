@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { send, shrink } from "./send";
+import { splitTheme, subsOf, themesOf } from "./themes";
 
 /** Adds one or more designs from pictures. They start inactive. onAdded() after at least one was saved. */
 export default function NewDesign({ categories, initial, onAdded, onClose }) {
@@ -10,6 +11,7 @@ export default function NewDesign({ categories, initial, onAdded, onClose }) {
   const [collectionSlug, setCollectionSlug] = useState(initial.collection || "");
   const collection = category.collections.find((c) => c.slug === collectionSlug) || category.collections[0];
   const [sub, setSub] = useState(initial.subcollection || "");
+  const { theme, sub: narrow } = splitTheme(collection, sub);
   const [name, setName] = useState("");
   const [alt, setAlt] = useState("");
   const [tags, setTags] = useState("");
@@ -65,8 +67,9 @@ export default function NewDesign({ categories, initial, onAdded, onClose }) {
     <form onSubmit={submit} className="panel mt-5 grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
       <h2 className="font-sans text-[1.0625rem] font-semibold tracking-normal sm:col-span-2 lg:col-span-3">Novi motiv</h2>
       <Select id={`${id}-cat`} label="Vrsta" value={categorySlug} onChange={setCategorySlug} options={categories} />
-      <Select id={`${id}-col`} label="Kategorija" value={collection?.slug || ""} onChange={setCollectionSlug} options={category.collections} />
-      <Select id={`${id}-sub`} label="Potkategorija" value={sub} onChange={setSub} options={[{ slug: "", label: "Bez potkategorije" }, ...(collection?.subcollections || [])]} />
+      <Select id={`${id}-col`} label="Glavna kolekcija" value={collection?.slug || ""} onChange={setCollectionSlug} options={category.collections} />
+      <Select id={`${id}-theme`} label="Tema" value={theme} onChange={setSub} options={[{ slug: "", label: "Bez teme" }, ...themesOf(collection)]} />
+      <Select id={`${id}-sub`} label="Potkategorija" value={narrow} onChange={(value) => setSub(value || theme)} options={[{ slug: "", label: "Bez potkategorije" }, ...subsOf(collection, theme)]} />
       <label className="field sm:col-span-2 lg:col-span-3" htmlFor={`${id}-files`}>
         <span className="label">Slika (može i više odjednom)</span>
         <input id={`${id}-files`} name="files" type="file" multiple required accept="image/jpeg,image/png,image/webp" className="input py-2" onChange={(e) => setFiles([...e.target.files])} />

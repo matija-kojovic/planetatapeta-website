@@ -4,7 +4,8 @@ import { createSubcollection, deleteSubcollection, updateSubcollection } from "@
 import { readJsonBody } from "@/lib/security";
 import { revalidateStore } from "@/lib/store";
 
-// Admin: subcategories of a collection. POST creates, PATCH renames, DELETE removes an empty one.
+// Admin: themes of a collection and their subcategories (parent: the theme).
+// POST creates, PATCH renames or moves a subcategory to another theme, DELETE removes an empty one.
 async function handle(request, action, status = 200) {
   const denied = await requireAdmin(request);
   if (denied) return denied;

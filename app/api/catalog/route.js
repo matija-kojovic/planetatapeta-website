@@ -5,7 +5,7 @@ import { PAGE_SIZE, cleanQuery, isSlug, searchWords } from "@/lib/search";
 import { clientIp, rateLimit, tooManyRequests } from "@/lib/security";
 
 // GET /api/catalog?vrsta=&kolekcija=&pod=&q=&od= — one group of active designs, for
-// the endless list, the search field and the header search. There is no parameter for
+// the endless list (pod: a theme or a subcategory), the search field and the header search. There is no parameter for
 // inactive designs: the database does not return them to this query at all.
 export async function GET(request) {
   if (!rateLimit(`catalog:${clientIp(request)}`, { limit: 240, windowMs: 60_000 })) return tooManyRequests();

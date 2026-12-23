@@ -1,9 +1,10 @@
 "use client";
 
 import { memo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { SearchIcon } from "@/components/icons";
 import { collectionHref } from "@/lib/design-link";
 import { MIN_LOADER_MS, appendGroup, atLeast, nextOffset } from "@/lib/list-loading";
-import { MAX_QUERY, PAGE_SIZE, cleanQuery } from "@/lib/search";
+import { MAX_QUERY, PAGE_SIZE, cleanQuery, pickTheme } from "@/lib/search";
 import CollectionChips from "./CollectionChips";
 import DesignCard from "./DesignCard";
 
@@ -38,6 +39,8 @@ function readSaved() {
   }
 }
 
+const NONE = [];
+
 /** Cards already shown are not rendered again when a group is added. */
 const Card = memo(DesignCard);
 
@@ -45,9 +48,10 @@ const never = () => () => {};
 /** False in the server HTML and while hydrating, true afterwards. */
 const useInteractive = () => useSyncExternalStore(never, () => true, () => false);
 
-const queryString = ({ q, pod, strana }) => {
+const queryString = ({ q, tema, pod, strana }) => {
   const params = new URLSearchParams();
   if (q) params.set("q", q);
+  if (tema) params.set("tema", tema);
   if (pod) params.set("pod", pod);
   if (strana > 1) params.set("strana", String(strana));
   const text = params.toString();
@@ -55,13 +59,17 @@ const queryString = ({ q, pod, strana }) => {
 };
 
 /**
- * initial: { items, total, more, offset, q, pod } as rendered by the server.
+ * initial: { items, total, more, offset, q, tema, pod } as rendered by the server.
  * collections: [{ slug, label }] of the category; collection: the open one, or null.
+ * themes: [{ slug, label, subs }] of the open collection.
  */
-export default function DesignBrowser({ category, categoryLabel, collections, collection = null, subcollections = [], price, initial }) {
+export default function DesignBrowser({ category, categoryLabel, collections, collection = null, themes = NONE, price, initial }) {
   const [list, setList] = useState(initial);
   const [status, setStatus] = useState("idle"); // idle | loading (next group) | searching (new list) | error
   const [text, setText] = useState(initial.q);
+  // The chosen theme, also while its designs are still loading.
+  const [filter, setFilter] = useState({ tema: initial.tema, pod: initial.pod });
+  const filterRef = useRef(filter);
   const latest = useRef(list);
   const statusRef = useRef(status);
   const request = useRef(null);
@@ -88,7 +96,7 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
    * minimum: the result (or the error) appears no sooner than this many ms after the start.
    */
   const load = useCallback(
-    async ({ q, pod, offset }, busy, apply, minimum = 0) => {
+    async ({ q, tema, pod, offset }, busy, apply, minimum = 0) => {
       request.current?.abort();
       const controller = new AbortController();
       request.current = controller;
@@ -97,7 +105,7 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
       try {
         const params = new URLSearchParams({ vrsta: category, od: String(offset) });
         if (collection) params.set("kolekcija", collection);
-        if (pod) params.set("pod", pod);
+        if (pod || tema) params.set("pod", pod || tema);
         if (q) params.set("q", q);
         const response = await fetch(`/api/catalog?${params}`, { signal: controller.signal });
         if (!response.ok) throw new Error(String(response.status));
@@ -108,7 +116,7 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
       } catch {
         await atLeast(minimum, start, controller.signal).catch(() => {});
         if (controller.signal.aborted) return;
-        failed.current = [{ q, pod, offset }, busy, apply, minimum];
+        failed.current = [{ q, tema, pod, offset }, busy, apply, minimum];
         mark("error");
       }
     },
@@ -119,15 +127,17 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
   const loadMore = useCallback(() => {
     const now = latest.current;
     if (!now.more || statusRef.current !== "idle") return;
-    load({ q: now.q, pod: now.pod, offset: nextOffset(now) }, "loading", (data) => show(appendGroup(now, data)), MIN_LOADER_MS);
+    load({ q: now.q, tema: now.tema, pod: now.pod, offset: nextOffset(now) }, "loading", (data) => show(appendGroup(now, data)), MIN_LOADER_MS);
   }, [load, show]);
 
-  /** A new search or subcategory: the list starts over and the address follows. */
+  /** A new search or theme: the list starts over and the address follows. wanted: { q, tema, pod } */
   const search = useCallback(
-    (q, pod) => {
+    (wanted) => {
       clearTimeout(typing.current);
-      window.history.replaceState(null, "", `${window.location.pathname}${queryString({ q, pod })}`);
-      load({ q, pod, offset: 0 }, "searching", (data) => show({ ...data, offset: 0, q, pod }));
+      setFilter({ tema: wanted.tema, pod: wanted.pod });
+      filterRef.current = { tema: wanted.tema, pod: wanted.pod };
+      window.history.replaceState(null, "", `${window.location.pathname}${queryString(wanted)}`);
+      load({ ...wanted, offset: 0 }, "searching", (data) => show({ ...data, ...wanted, offset: 0 }));
     },
     [load, show],
   );
@@ -138,7 +148,7 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
     clearTimeout(typing.current);
     typing.current = setTimeout(() => {
       const q = cleanQuery(value);
-      if (q !== latest.current.q || statusRef.current === "searching" || statusRef.current === "error") search(q, latest.current.pod);
+      if (q !== latest.current.q || statusRef.current === "searching" || statusRef.current === "error") search({ q, ...filterRef.current });
     }, TYPING_PAUSE);
   };
 
@@ -147,16 +157,18 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
     const saved = readSaved();
     const params = new URLSearchParams(window.location.search);
     const q = cleanQuery(params.get("q"));
-    const pod = params.get("pod") || "";
+    const { tema, pod } = pickTheme(themes, { tema: params.get("tema"), pod: params.get("pod") });
     if (saved?.list?.items?.length) {
       // The saved list exists only in this browser, so it replaces the server's list after hydration.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       show(saved.list);
       setText(saved.list.q);
+      filterRef.current = pickTheme(themes, saved.list);
+      setFilter(filterRef.current);
       requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, saved.y)));
-    } else if (q !== initial.q || pod !== initial.pod) {
+    } else if (q !== initial.q || tema !== initial.tema || pod !== initial.pod) {
       setText(q);
-      search(q, pod);
+      search({ q, tema, pod });
     }
     return () => {
       clearTimeout(typing.current);
@@ -190,61 +202,51 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
     return () => observer.disconnect();
   }, [list, status, loadMore]);
 
-  const { items, total, more, q, pod, offset } = list;
+  const { items, total, more, q, offset } = list;
+  const { tema, pod } = filter;
+  const subs = themes.find((t) => t.slug === tema)?.subs || NONE;
   const shownTo = Math.min(total, nextOffset(list));
   const page = Math.floor(offset / PAGE_SIZE) + 1;
   const nextPage = Math.floor(nextOffset(list) / PAGE_SIZE) + 1;
   const announcement =
-    status === "searching" ? "Pretraživanje…" : status === "loading" ? "Učitavanje…" : status === "error" ? "" : list.added ? `Učitano još: ${list.added}. Prikazano ${shownTo} od ${total}.` : q || pod ? `Pronađeno: ${total}.` : "";
-  const plain = (event) => event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-
-  const pickSubcollection = (event, chip) => {
-    if (plain(event)) return;
-    event.preventDefault();
-    search(cleanQuery(text), chip.value);
-  };
+    status === "searching" ? "Pretraživanje…" : status === "loading" ? "Učitavanje…" : status === "error" ? "" : list.added ? `Učitano još: ${list.added}. Prikazano ${shownTo} od ${total}.` : q || tema ? `Pronađeno: ${total}.` : "";
 
   return (
     <>
-      <CollectionChips
-        label="Kolekcije"
-        className="page pt-7"
-        chips={[
-          { key: "sve", label: "Sve", href: `/${category}${queryString({ q })}`, current: !collection },
-          ...collections.map((c) => ({ key: c.slug, label: c.label, href: `${collectionHref(category, c.slug)}${queryString({ q })}`, current: c.slug === collection })),
-        ]}
-      />
-      {subcollections.length > 1 ? (
+      <div className="page grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-3 pt-7 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
         <CollectionChips
-          label="Potkategorije"
-          className="page pt-3"
-          currentValue="true"
-          chips={[{ slug: "", label: "Sve potkategorije" }, ...subcollections].map((s) => ({
-            key: s.slug || "sve",
-            label: s.label,
-            href: `${base}${queryString({ q, pod: s.slug })}`,
-            value: s.slug,
-            current: s.slug === pod,
-          }))}
-          onPick={pickSubcollection}
+          label="Kolekcije"
+          chips={[
+            { key: "sve", label: "Sve", href: `/${category}${queryString({ q })}`, current: !collection },
+            ...collections.map((c) => ({ key: c.slug, label: c.label, href: `${collectionHref(category, c.slug)}${queryString({ q })}`, current: c.slug === collection })),
+          ]}
         />
-      ) : null}
-
-      <form
-        role="search"
-        action={base}
-        className="page pt-5"
-        onSubmit={(event) => {
-          event.preventDefault();
-          search(cleanQuery(text), pod);
-        }}
-      >
-        <label className="field max-w-[26rem]" htmlFor="pretraga-liste">
-          <span className="label">Pretraga: {(collection ? labels[collection] : null) || categoryLabel}</span>
-          <input id="pretraga-liste" name="q" type="search" className="input" value={text} onChange={type} maxLength={MAX_QUERY} autoComplete="off" placeholder="npr. konj, cvet, more" />
-        </label>
-        {pod ? <input type="hidden" name="pod" value={pod} /> : null}
-      </form>
+        <form
+          role="search"
+          action={base}
+          className="contents"
+          onSubmit={(event) => {
+            event.preventDefault();
+            search({ q: cleanQuery(text), tema, pod });
+          }}
+        >
+          <div className="relative">
+            <label className="sr-only" htmlFor="pretraga-liste">
+              Pretraga: {(collection ? labels[collection] : null) || categoryLabel}
+            </label>
+            <SearchIcon size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-2" />
+            <input id="pretraga-liste" name="q" type="search" className="input filter-control !pl-11" value={text} onChange={type} maxLength={MAX_QUERY} autoComplete="off" placeholder="Pretražite motive, npr. cvet" />
+          </div>
+          {themes.length ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:max-w-[36rem]">
+              <Dropdown id="tema" label="Tema" all="Sve teme" value={tema} options={themes} onChange={(value) => search({ q: cleanQuery(text), tema: value, pod: "" })} />
+              {subs.length > 1 || pod ? (
+                <Dropdown id="pod" label="Potkategorija" all="Sve potkategorije" value={pod} options={subs} onChange={(value) => search({ q: cleanQuery(text), tema, pod: value })} />
+              ) : null}
+            </div>
+          ) : null}
+        </form>
+      </div>
 
       <p role="status" className="sr-only">
         {announcement}
@@ -255,7 +257,7 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
         </p>
         {offset > 0 ? (
           <p className="mt-2">
-            <a className="link" href={`${base}${queryString({ q, pod, strana: page - 1 })}`}>
+            <a className="link" href={`${base}${queryString({ q, tema, pod, strana: page - 1 })}`}>
               Prethodna strana
             </a>
           </p>
@@ -275,13 +277,13 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
         ) : status === "idle" ? (
           <div className="mt-4 border-t border-ink pt-8">
             <p className="text-[1.0625rem]">{q ? `Nema dizajna za „${q}”.` : "Ovde trenutno nema dizajna."}</p>
-            {q || pod ? (
+            {q || tema ? (
               <button
                 type="button"
                 className="btn btn-secondary mt-5"
                 onClick={() => {
                   setText("");
-                  search("", "");
+                  search({ q: "", tema: "", pod: "" });
                 }}
               >
                 Prikaži sve
@@ -310,12 +312,28 @@ export default function DesignBrowser({ category, categoryLabel, collections, co
           ) : null}
           {/* For search engines and visitors without JavaScript; the interactive list loads by itself. */}
           {more ? (
-            <a className="link" hidden={interactive} href={`${base}${queryString({ q, pod, strana: nextPage })}`}>
+            <a className="link" hidden={interactive} href={`${base}${queryString({ q, tema, pod, strana: nextPage })}`}>
               Sledeća strana
             </a>
           ) : null}
         </div>
       </section>
     </>
+  );
+}
+
+function Dropdown({ id, label, all, value, options, onChange }) {
+  return (
+    <label className="field" htmlFor={`lista-${id}`}>
+      <span className="label">{label}</span>
+      <select id={`lista-${id}`} name={value ? id : undefined} className="input filter-control" value={value} onChange={(event) => onChange(event.target.value)}>
+        <option value="">{all}</option>
+        {options.map((o) => (
+          <option key={o.slug} value={o.slug}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }

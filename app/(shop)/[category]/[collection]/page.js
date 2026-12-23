@@ -1,9 +1,9 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import DesignBrowser from "@/components/shop/DesignBrowser";
 import { notFoundMetadata } from "@/components/shop/NotFoundContent";
 import PageHeader from "@/components/shop/PageHeader";
 import RateTable from "@/components/shop/RateTable";
-import { getCategory, getCollection, getCollections } from "@/lib/catalog";
+import { collectionWithTheme, getCategory, getCollection, getCollections, getThemes } from "@/lib/catalog";
 import { collectionHref } from "@/lib/design-link";
 import { listMetadata, ogImage, readList, readListQuery } from "@/lib/design-list";
 import { coverDesign } from "@/lib/designs";
@@ -40,11 +40,18 @@ export async function generateMetadata({ params, searchParams }) {
 
 export default async function CollectionPage({ params, searchParams }) {
   await syncCatalog();
-  const match = resolve(await params);
-  if (!match) notFound();
+  const address = await params;
+  const match = resolve(address);
+  if (!match) {
+    // Themes such as /zidni-stikeri/sport were collections of their own.
+    const home = collectionWithTheme(address.category, address.collection);
+    if (home) permanentRedirect(`${collectionHref(address.category, home.slug)}?tema=${address.collection}`);
+    notFound();
+  }
 
   const { category, collection } = match;
-  const list = await readList(await searchParams, { category: category.slug, collection: collection.slug });
+  const themes = getThemes(collection);
+  const list = await readList(await searchParams, { category: category.slug, collection: collection.slug, themes });
   if (!list.items.length && list.offset > 0) notFound();
   return (
     <>
@@ -65,12 +72,12 @@ export default async function CollectionPage({ params, searchParams }) {
       </PageHeader>
 
       <DesignBrowser
-        key={`${collection.slug}|${list.q}|${list.pod}|${list.offset}`}
+        key={`${collection.slug}|${list.q}|${list.tema}|${list.pod}|${list.offset}`}
         category={category.slug}
         categoryLabel={category.label}
         collections={getCollections(category.slug).map(({ slug, label }) => ({ slug, label }))}
         collection={collection.slug}
-        subcollections={collection.subcollections.filter((s) => s.count > 0).map(({ slug, label }) => ({ slug, label }))}
+        themes={themes}
         price={priceTeaser(category.slug)}
         initial={list}
       />
