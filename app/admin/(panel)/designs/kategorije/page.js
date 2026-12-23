@@ -17,7 +17,7 @@ export default async function AdminCollectionsPage() {
         </Link>
       </p>
       <h1 className="t-section mt-2">Kolekcije, teme i potkategorije</h1>
-      <p className="t-small measure mt-3 text-ink-2">Glavna kolekcija ima svoju stranicu na sajtu. Tema grupiše motive unutar kolekcije (npr. Sport), a potkategorija je uži deo teme (npr. Fudbal). Sve tri se vide na sajtu kada imaju bar jedan aktivan motiv.</p>
+      <p className="t-small measure mt-3 text-ink-2">Glavna kolekcija ima svoju stranicu na sajtu. Tema grupiše motive unutar kolekcije (npr. Sport), a potkategorija je uži deo teme (npr. Fudbal). Kolekcija i tema se vide na sajtu kada imaju bar jedan aktivan motiv, a po nazivu potkategorije motivi mogu da se pretraže.</p>
       {problem ? <p className="notice notice-error mt-8">{problem}</p> : <CollectionsManager categories={adminCategories()} />}
     </div>
   );
