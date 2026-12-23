@@ -98,9 +98,9 @@ export function MobileMenu({ items, phone }) {
             </button>
           </div>
 
-          <button type="button" onClick={search} className="search-trigger m-5 flex !w-auto !max-w-none">
-            <SearchIcon size={20} className="shrink-0" />
-            Pretražite sajt
+          <button type="button" onClick={search} className="flex min-h-[3.625rem] cursor-pointer items-center gap-3 border-b border-line px-5 text-left text-ink-2">
+            <SearchIcon size={18} />
+            Pretraga
           </button>
 
           <nav aria-label="Glavna navigacija">
@@ -142,7 +142,6 @@ export function SearchDialog({ index }) {
   const [query, setQuery] = useState("");
   const [found, setFound] = useState({ q: "", items: [], total: 0 }); // failed: true when the server did not answer
   const [attempt, setAttempt] = useState(0);
-  const [opened, setOpened] = useState(false);
   const pathname = usePathname();
 
   const q = cleanQuery(query);
@@ -181,7 +180,6 @@ export function SearchDialog({ index }) {
 
   const open = () => {
     dialogRef.current?.showModal();
-    setOpened(true);
     requestAnimationFrame(() => inputRef.current?.focus());
   };
   const close = () => dialogRef.current?.close();
@@ -196,15 +194,15 @@ export function SearchDialog({ index }) {
 
   return (
     <>
-      <button type="button" onClick={open} className="search-trigger hidden lg:flex" aria-haspopup="dialog" aria-expanded={opened}>
-        <SearchIcon size={20} className="shrink-0" />
-        Pretražite sajt
+      {/* The padding enlarges the clickable area; the negative margin keeps the icon on the page edge. */}
+      <button type="button" onClick={open} className="-ml-5 hidden min-h-14 cursor-pointer items-center gap-2 px-5 text-[0.875rem] hover:text-teal lg:flex" aria-haspopup="dialog">
+        <SearchIcon size={18} />
+        Pretraga
       </button>
 
       <dialog
         ref={dialogRef}
         aria-label="Pretraga"
-        onClose={() => setOpened(false)}
         className="m-0 mx-auto mt-0 max-h-dvh w-full max-w-none bg-paper p-0 lg:mt-16 lg:max-h-[80dvh] lg:max-w-[46rem] lg:border lg:border-line"
         onClick={(event) => event.target === dialogRef.current && close()}
       >
