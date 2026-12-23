@@ -363,6 +363,9 @@
   .skeleton { background: var(--color-board); border-radius: var(--radius-control); animation: pulse 1.4s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.55; } }
 
+  .loader { width: 1.125rem; height: 1.125rem; border: 2px solid var(--color-line); border-top-color: var(--color-teal); border-radius: 999px; animation: turn 0.8s linear infinite; }
+  @keyframes turn { to { transform: rotate(1turn); } }
+
   /* ── Dialog (lightbox, mobile menu) ───────────────────────────────────── */
 
   dialog { color: inherit; }
