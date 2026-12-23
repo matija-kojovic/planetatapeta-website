@@ -77,10 +77,10 @@ test("themes count their subcategories, hide without active designs, and lead ol
   assert.equal(collection.count, 6);
   assert.equal(collection.subcollections.find((s) => s.slug === "sport").count, 4);
   const themes = getThemes(collection);
-  assert.deepEqual(themes, [{ slug: "sport", label: "sport", subs: [{ slug: "fudbal", label: "fudbal" }] }]);
-  assert.deepEqual(pickTheme(themes, { tema: "sport", pod: "tenis" }), { tema: "sport", pod: "" });
-  assert.deepEqual(pickTheme(themes, { tema: "", pod: "fudbal" }), { tema: "sport", pod: "fudbal" });
-  assert.deepEqual(pickTheme(themes, { tema: "kuhinja" }), { tema: "", pod: "" });
+  assert.deepEqual(themes, [{ slug: "sport", label: "sport", count: 4, subs: ["fudbal"] }]);
+  assert.deepEqual(pickTheme(themes, { tema: "sport", pod: "tenis" }), "sport");
+  assert.deepEqual(pickTheme(themes, { tema: "", pod: "fudbal" }), "sport");
+  assert.deepEqual(pickTheme(themes, { tema: "kuhinja" }), "");
   assert.equal(getCollection("zidni-stikeri", "sport"), null);
   assert.equal(collectionWithTheme("zidni-stikeri", "sport").slug, "u-boji");
   assert.equal(collectionWithTheme("zidni-stikeri", "fudbal"), null);

@@ -81,7 +81,7 @@ export default async function CategoryPage({ params, searchParams }) {
             key={`${list.q}|${list.offset}`}
             category={category.slug}
             categoryLabel={category.label}
-            collections={getCollections(category.slug).map(({ slug, label }) => ({ slug, label }))}
+            collections={getCollections(category.slug).map(({ slug, label, count }) => ({ slug, label, count }))}
             price={priceTeaser(category.slug)}
             initial={list}
           />

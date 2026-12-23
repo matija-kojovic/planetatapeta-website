@@ -108,7 +108,7 @@ function Themes({ category, collection, busy, run }) {
   return (
     <div className="mt-6 border-t border-line pt-4">
       <h3 className="font-sans text-[1rem] font-semibold tracking-normal">Teme u kolekciji</h3>
-      <p className="hint mt-1">Na sajtu su filter „Tema”, a potkategorije su drugi filter. Vide se samo one sa aktivnim motivima.</p>
+      <p className="hint mt-1">Na sajtu su filter „Tema” i vide se samo one sa aktivnim motivima. Potkategorije služe za pretragu i za rad u administraciji.</p>
       <ul className="mt-3 grid gap-3">
         {themes.map((theme) => {
           const subs = subsOf(collection, theme.slug);

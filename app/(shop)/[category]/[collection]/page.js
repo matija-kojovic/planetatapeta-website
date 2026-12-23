@@ -72,10 +72,10 @@ export default async function CollectionPage({ params, searchParams }) {
       </PageHeader>
 
       <DesignBrowser
-        key={`${collection.slug}|${list.q}|${list.tema}|${list.pod}|${list.offset}`}
+        key={`${collection.slug}|${list.q}|${list.tema}|${list.offset}`}
         category={category.slug}
         categoryLabel={category.label}
-        collections={getCollections(category.slug).map(({ slug, label }) => ({ slug, label }))}
+        collections={getCollections(category.slug).map(({ slug, label, count }) => ({ slug, label, count }))}
         collection={collection.slug}
         themes={themes}
         price={priceTeaser(category.slug)}
